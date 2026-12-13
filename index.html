@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0a1322);--pan:light-dark(#fff,#111d31);--ink:light-dark(#14213d,#e6eaf2);--mut:light-dark(#5b6579,#9aa5b8);--line:light-dark(#e2e5eb,#22304a);--band:#14213d;--acc:#9b1c31;--ok:#1d6b4f;--k:"Noto Kufi Arabic",Tahoma,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0c1220);--pan:light-dark(#fff,#151d2e);--soft:light-dark(#f1f3f7,#1c2639);--ink:light-dark(#14213d,#e9edf5);--mut:light-dark(#5b6579,#98a3b8);--line:light-dark(#e2e5eb,#263149);--band:light-dark(#14213d,#151d2e);--pri:light-dark(#14213d,#e9edf5);--pri-ink:light-dark(#fff,#0c1220);--blue:light-dark(#2b4a8a,#a8bde8);--acc:light-dark(#9b1c31,#e2707f);--ok:light-dark(#1d6b4f,#46b384);--on:#fff;--k:"Noto Kufi Arabic",Tahoma,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0}
@@ -214,6 +214,55 @@ main.wrap{padding-top:14px;display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #msg:not(:empty){animation:fade .3s ease-out}
 @media(prefers-reduced-motion:reduce){.ring,.gb,.grp svg,.sw .emp,.seg button{transition:none}.pop .bdg,.pop .emp,.screen:not([hidden]),#msg:not(:empty){animation:none}}
+
+/* ---------- unified palette + tidy text (v1.4) ---------- */
+.top{border-bottom:1px solid var(--line)}
+.clock{white-space:nowrap;font-size:18px;background:light-dark(#ffffff1a,var(--soft));padding:7px 10px}
+.top .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:light-dark(#b9c2d4,var(--mut))}
+.top .now b{color:light-dark(#fff,var(--ink))}
+.tw>div:first-child{min-width:0;flex:1}
+button.pri,button.pri:hover,:root[data-theme=dark] button.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}}
+.wa{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#0c1220)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.acts:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.acts:has(>:only-child){grid-template-columns:1fr}
+.acts>*{min-width:0;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:600;text-align:center}
+.opts button[aria-pressed=true],.opts select.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.opts button.p[aria-pressed=true]{background:var(--ok);color:light-dark(#fff,#0c1220)}
+.opts button.a[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0c1220)}
+.seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.opts select{max-width:96px;text-overflow:ellipsis}
+#list .grp,.grp{color:var(--blue);background:var(--soft)}
+.gc{background:var(--pan);color:var(--mut);white-space:nowrap}
+#list .grp span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ke b,.ko b{color:var(--blue)}
+.k{background:var(--soft);white-space:nowrap}
+.so{background:light-dark(#e6ebf5,#1f2c47);color:var(--blue)}
+.sp{background:light-dark(#e3f1ea,#173528);color:var(--ok)}
+.sa{background:light-dark(#f6e3e6,#3a1d24);color:var(--acc)}
+.sn{background:var(--soft)}
+.ring{background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--soft) 0)}
+.tabs button[aria-current=page],:root[data-theme=dark] .tabs button[aria-current=page]{color:var(--pri)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-current=page]{color:var(--pri)}}
+.cnt{background:var(--soft)}
+.add{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:6px}
+.add>*{min-width:0}
+.add button{white-space:nowrap;padding:3px 10px}
+@media(max-width:400px){.add{grid-template-columns:minmax(0,1fr) auto}.add input{grid-column:1/-1}}
+.hx .auto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.hint{line-height:1.6}
+#undo{background:var(--pri);color:var(--pri-ink)}
+#undo button{color:var(--pri-ink);border-color:currentColor}
+.sw.gp .sbg{background:light-dark(#8fbfa9,#24533f)}.sw.ga .sbg{background:light-dark(#d39aa4,#5a2731)}
+.sw.arm.gp .sbg{background:var(--ok)}.sw.arm.ga .sbg{background:var(--acc)}
+.top .now{display:block}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.k{justify-content:flex-start;padding:3px 8px;overflow:hidden;text-overflow:ellipsis}
+.seg button{padding:2px 7px}
+@media(max-width:400px){.seg button{padding:2px 3px;font-size:12.5px}.opts select{max-width:78px;font-size:12.5px}}
+.k b{margin-inline-end:2px}
+@media(max-width:400px){.opts select{max-width:66px;padding:2px}}
 </style>
 </head>
 <body>
@@ -234,16 +283,16 @@ main.wrap{padding-top:14px;display:block}
         <div class="kpis">
           <span class="k ka"><b id="kA">0</b>غائب</span>
           <span class="k ke"><b id="kE">0</b>مستأذن</span>
-          <span class="k ko"><b id="kO">0</b>حالات أخرى</span>
+          <span class="k ko"><b id="kO">0</b>أخرى</span>
           <span class="k kn"><b id="kN">0</b>لم يُسجَّل</span>
         </div>
-        <div class="auto">يُسجَّل تلقائيًا: <span id="aDay"></span> <span id="aDate"></span> <span id="aTime"></span></div>
+        <div class="auto">يُسجَّل تلقائيًا · <span id="aDay"></span> <span id="aTime"></span><span id="aDate" hidden></span></div>
       </div>
     </div>
     <div class="acts">
-      <button type="button" id="allP" class="pri">تحضير الباقين</button>
+      <button type="button" id="allP" class="pri">تحضير الكل</button>
       <a id="wa" class="btn wa" href="https://wa.me/" target="_blank" rel="noopener">واتساب</a>
-      <button type="button" id="waCopy">نسخ الملخص</button>
+      <button type="button" id="waCopy">نسخ</button>
     </div>
     <div id="msg" role="status"></div>
     <p class="hint">اسحب الاسم لليمين = حاضر، ولليسار = غائب. اضغط اسم القسم لطيّه.</p>
