@@ -127,108 +127,183 @@ details summary{cursor:pointer;font:700 13.5px/1.3 var(--k);min-height:26px;padd
 .sn{background:light-dark(#f1f2f4,#1a2436);color:var(--mut);font-weight:500}
 .emp .who{align-items:center}
 @media(max-width:520px){.bar .g{width:100%}.bar .g>*{flex:1 1 auto;justify-content:center}.add select{flex:0 0 108px}.opts{width:100%;flex-wrap:nowrap;gap:4px}.seg{flex:1}.seg button{flex:1;padding:2px 2px;font-size:12.5px;min-height:34px}.opts select{flex:0 0 76px;font-size:12.5px;padding:2px 4px;min-height:34px}.emp{padding:6px 2px}}
+
+/* ---------- app shell ---------- */
+html{height:100%}
+body{min-height:100%;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.top{background:var(--band);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 0 12px;position:sticky;top:0;z-index:5;border-bottom:0}
+.tw{max-width:880px;margin:0 auto;padding-inline:max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font:700 18px/1.3 var(--k)}
+.top .now{font-size:12.5px;color:#b9c2d4;margin-top:2px}.top .now b{color:#fff;font-size:13px}
+.clock{font:700 20px/1 Tajawal,sans-serif;font-variant-numeric:tabular-nums;color:#fff;background:#ffffff14;padding:7px 11px;border-radius:8px}
+main.wrap{padding-top:14px;display:block}
+.screen{display:grid;gap:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:6px 12px;box-shadow:0 1px 2px #0000000a}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.head h2{font-size:17px}
+.nav{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--pan)}
+.nav button{border:0;border-radius:0;min-height:36px;padding:2px 12px}
+.nav button+button{border-inline-start:1px solid var(--line)}
+#prev,#next,#mPrev,#mNext{font-size:20px;line-height:1;padding:0 14px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts>*{flex:1 1 0;justify-content:center;min-height:40px;border-radius:8px}
+.hero{display:flex;gap:16px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),light-dark(#e8ebf0,#22304a) 0);display:grid;place-content:center;text-align:center;position:relative}
+.ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--pan)}
+.ring b,.ring span{position:relative}.ring b{font:700 28px/1 Tajawal,sans-serif;color:var(--ok)}.ring>span{font-size:12px;color:var(--mut)}
+.hx{flex:1;display:grid;gap:8px}
+.hx h2{font-size:16px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px}
+.k{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;padding:3px 9px;border-radius:20px;color:var(--mut);background:light-dark(#f3f4f7,#16233b)}
+.k b{font-size:15px}
+.ka b{color:var(--acc)}.ke b,.ko b{color:light-dark(#2b4a8a,#9db4e6)}.kn b{color:var(--mut)}
+.hx .auto{margin:0}
+#msg{min-height:0}#msg:empty{display:none}
+#list{padding:0 0 4px;overflow:hidden}
+#list .grp{margin:0;border-radius:0;padding:7px 12px;font-size:12.5px}
+#list .emp{padding:8px 12px}
+.add{display:flex;gap:6px;padding:8px}
+.list{padding:0}
+.list details{border-bottom:1px solid var(--line)}.list details:last-child{border-bottom:0}
+.list summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:13px 14px;font:700 14px/1.3 var(--k);min-height:48px}
+.list summary::-webkit-details-marker{display:none}
+.list summary::after{content:"‹";font-size:20px;color:var(--mut);transition:transform .2s}
+.list details[open] summary::after{transform:rotate(-90deg)}
+.cnt{margin-inline-start:auto;margin-inline-end:10px;font:500 12px Tajawal,sans-serif;background:light-dark(#f1f3f7,#16233b);color:var(--mut);border-radius:10px;padding:1px 8px}
+.in{padding:0 14px 14px}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);background:var(--pan);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px #0000000d}
+.tabs button{border:0;border-radius:0;background:none;display:grid;justify-items:center;gap:2px;padding:7px 0 8px;min-height:58px;font-size:11.5px;color:var(--mut)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--band);font-weight:700}
+:root[data-theme=dark] .tabs button[aria-current=page]{color:#9db4e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-current=page]{color:#9db4e6}}
+.tabs button[aria-current=page] svg{stroke-width:2.2}
+@media(min-width:900px){.tabs{inset-inline:calc(50% - 440px);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+@media(prefers-reduced-motion:reduce){.list summary::after{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>تسجيل الحضور</h1>
-    <div class="now"><b id="dayName">—</b><span id="dateTxt"></span><span id="hijTxt"></span><span id="timeTxt"></span></div>
-    <div class="stats"><span class="hot"><b id="cToday">0</b>حاضر اليوم</span><span><b id="cEmp">0</b>موظف</span></div>
+<header class="top">
+  <div class="tw">
+    <div><h1>تسجيل الحضور</h1>
+    <div class="now"><b id="dayName">—</b> <span id="dateTxt"></span> · <span id="hijTxt"></span></div></div>
+    <div id="timeTxt" class="clock"></div>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="pan">
-    <div class="bar"><h2>حضور اليوم <span id="rollDay" class="dim"></span></h2>
-      <div class="g"><a id="wa" class="btn wa" href="https://wa.me/" target="_blank" rel="noopener">إرسال واتساب</a><button type="button" id="waCopy">نسخ الملخص</button><button type="button" id="allP" class="pri">تحضير الباقين</button></div></div>
-    <div class="auto">يُسجَّل اليوم والتاريخ والوقت تلقائيًا (<span id="aDay"></span> <span id="aDate"></span> <span id="aTime"></span>)</div>
+  <section class="screen" id="s-today">
+    <div class="hero">
+      <div class="ring" id="ring"><b id="cToday">0</b><span>من <span id="cEmp">0</span></span></div>
+      <div class="hx">
+        <h2>حضور اليوم <span id="rollDay" class="dim"></span></h2>
+        <div class="kpis">
+          <span class="k ka"><b id="kA">0</b>غائب</span>
+          <span class="k ke"><b id="kE">0</b>مستأذن</span>
+          <span class="k ko"><b id="kO">0</b>حالات أخرى</span>
+          <span class="k kn"><b id="kN">0</b>لم يُسجَّل</span>
+        </div>
+        <div class="auto">يُسجَّل تلقائيًا: <span id="aDay"></span> <span id="aDate"></span> <span id="aTime"></span></div>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" id="allP" class="pri">تحضير الباقين</button>
+      <a id="wa" class="btn wa" href="https://wa.me/" target="_blank" rel="noopener">واتساب</a>
+      <button type="button" id="waCopy">نسخ الملخص</button>
+    </div>
     <div id="msg" role="status"></div>
-    <div class="add">
+    <div class="card" id="list"></div>
+    <div class="add card">
       <input id="qName" placeholder="إضافة اسم جديد" aria-label="اسم الموظف الجديد">
       <select id="qDept" aria-label="القسم"><option value="">القسم</option></select>
       <button type="button" id="qAdd" aria-label="إضافة الاسم">+ إضافة</button>
     </div>
-    <div id="list"></div>
   </section>
 
-  <section class="pan">
-    <div class="bar">
+  <section class="screen" id="s-week" hidden>
+    <div class="head">
       <h2>الكشف الأسبوعي</h2>
-      <div class="g">
-        <button type="button" id="prev" aria-label="الأسبوع السابق">›</button>
-        <button type="button" id="thisW">هذا الأسبوع</button>
-        <button type="button" id="next" aria-label="الأسبوع التالي">‹</button>
-        <button type="button" id="pdf" class="pri">طباعة PDF</button>
-        <button type="button" id="csv">CSV</button>
-      </div>
+      <div class="nav"><button type="button" id="prev" aria-label="الأسبوع السابق">›</button><button type="button" id="thisW">هذا الأسبوع</button><button type="button" id="next" aria-label="الأسبوع التالي">‹</button></div>
     </div>
-    <details>
-      <summary>بيانات الكشف</summary>
-      <div class="set" style="margin-top:10px">
-        <label for="sTitle">عنوان الكشف<input id="sTitle"></label>
-        <label for="sSub">الوصف<input id="sSub"></label>
-        <label for="sPrep">المسؤول المباشر (المُعِدّ)<input id="sPrep" placeholder="الاسم"></label>
-        <label for="sMgr">المدير<input id="sMgr" placeholder="يُترك فارغًا للتعبئة اليدوية"></label>
-      </div>
-    </details>
-    <p class="note" style="margin:2px 0 8px">اضغط على أي خانة يوم لتغيير الحالة.</p>
+    <div class="acts"><button type="button" id="pdf" class="pri">طباعة PDF</button><button type="button" id="csv">تصدير CSV</button></div>
+    <p class="note">اضغط على أي خانة يوم لتغيير الحالة.</p>
     <div class="fit" id="fit"><div class="paper" id="paper"></div></div>
-    <div class="note" id="store">جارٍ الاتصال بقاعدة البيانات…</div>
   </section>
 
-  <section class="pan">
-    <div class="bar">
+  <section class="screen" id="s-report" hidden>
+    <div class="head">
       <h2>التقرير الشهري <span id="mName" class="dim"></span></h2>
-      <div class="g">
-        <button type="button" id="mPrev" aria-label="الشهر السابق">›</button>
-        <button type="button" id="mThis">هذا الشهر</button>
-        <button type="button" id="mNext" aria-label="الشهر التالي">‹</button>
-        <button type="button" id="mPdf" class="pri">طباعة PDF</button>
-      </div>
+      <div class="nav"><button type="button" id="mPrev" aria-label="الشهر السابق">›</button><button type="button" id="mThis">هذا الشهر</button><button type="button" id="mNext" aria-label="الشهر التالي">‹</button></div>
     </div>
+    <div class="acts"><button type="button" id="mPdf" class="pri">طباعة PDF</button></div>
     <div class="fit" id="mfit"><div class="paper" id="mpaper"></div></div>
   </section>
 
-  <details class="pan" id="remBox" hidden>
-    <summary>التذكير اليومي</summary>
-    <p class="note">تنبيه على الجوال أيام الدوام (الأحد — الخميس) لتسجيل الحضور.</p>
-    <div class="row" style="align-items:center">
-      <label class="chk" for="remOn"><input type="checkbox" id="remOn"> تفعيل التذكير</label>
-      <label for="remTime" style="flex:0 0 130px">الوقت<input type="time" id="remTime" value="07:30"></label>
-      <button type="button" id="remSave" class="pri">حفظ</button>
+  <section class="screen" id="s-more" hidden>
+    <div class="head"><h2>الإعدادات</h2></div>
+    <div class="card list">
+      <details id="deptBox">
+        <summary>الأقسام <span class="cnt" id="dCount">0</span></summary>
+        <div class="in">
+          <div class="row"><input id="newDept" placeholder="اسم القسم الجديد" aria-label="اسم القسم الجديد"><button type="button" id="addDept" class="pri">إضافة</button></div>
+          <div class="chips" id="dChips"></div>
+        </div>
+      </details>
+      <details id="empBox">
+        <summary>الموظفون <span class="cnt" id="eCount">0</span></summary>
+        <div class="in">
+          <div class="row">
+            <input id="newEmp" placeholder="اسم الموظف" aria-label="اسم الموظف">
+            <select id="newEmpDept" aria-label="قسم الموظف"><option value="">القسم</option></select>
+            <button type="button" id="addEmp" class="pri">إضافة</button>
+          </div>
+          <div class="chips" id="eChips"></div>
+        </div>
+      </details>
+      <details>
+        <summary>بيانات الكشف والتوقيع</summary>
+        <div class="in set">
+          <label for="sTitle">عنوان الكشف<input id="sTitle"></label>
+          <label for="sSub">الوصف<input id="sSub"></label>
+          <label for="sPrep">المسؤول المباشر (المُعِدّ)<input id="sPrep" placeholder="الاسم"></label>
+          <label for="sMgr">المدير<input id="sMgr" placeholder="يُترك فارغًا للتعبئة اليدوية"></label>
+        </div>
+      </details>
+      <details id="remBox" hidden>
+        <summary>التذكير اليومي</summary>
+        <div class="in">
+          <p class="note">تنبيه أيام الدوام (الأحد — الخميس) لتسجيل الحضور.</p>
+          <div class="row" style="align-items:end">
+            <label class="chk" for="remOn"><input type="checkbox" id="remOn"> تفعيل التذكير</label>
+            <label for="remTime" style="flex:0 0 120px">الوقت<input type="time" id="remTime" value="07:30"></label>
+            <button type="button" id="remSave" class="pri">حفظ</button>
+          </div>
+          <div class="note" id="remState"></div>
+        </div>
+      </details>
+      <details id="bkBox">
+        <summary>النسخ الاحتياطي</summary>
+        <div class="in">
+          <p class="note">احفظ كل البيانات في ملف، واستعدها على أي جهاز.</p>
+          <div class="row"><button type="button" id="bkSave" class="pri">حفظ نسخة احتياطية</button>
+          <label class="filebtn" for="bkLoad">استعادة من ملف<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
+        </div>
+      </details>
+      <details>
+        <summary>سجل أوقات التسجيل</summary>
+        <div class="in scroll"><table class="log"><thead><tr><th>الاسم</th><th>القسم</th><th>اليوم</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </details>
     </div>
-    <div class="note" id="remState"></div>
-  </details>
-
-  <details class="pan" id="deptBox">
-    <summary>الأقسام (<span id="dCount">0</span>)</summary>
-    <div class="row"><input id="newDept" placeholder="اسم القسم الجديد" aria-label="اسم القسم الجديد"><button type="button" id="addDept">إضافة قسم</button></div>
-    <div class="chips" id="dChips"></div>
-  </details>
-
-  <details class="pan" id="empBox">
-    <summary>الموظفون (<span id="eCount">0</span>)</summary>
-    <div class="row">
-      <input id="newEmp" placeholder="اسم الموظف" aria-label="اسم الموظف">
-      <select id="newEmpDept" aria-label="قسم الموظف"><option value="">القسم</option></select>
-      <button type="button" id="addEmp">إضافة موظف</button>
-    </div>
-    <div class="chips" id="eChips"></div>
-  </details>
-
-  <details class="pan">
-    <summary>السجل التفصيلي (أوقات التسجيل)</summary>
-    <div class="scroll"><table class="log"><thead><tr><th>الاسم</th><th>القسم</th><th>اليوم</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-  </details>
-
-  <details class="pan" id="bkBox">
-    <summary>النسخ الاحتياطي</summary>
-    <p class="note">احفظ نسخة من كل البيانات (الأقسام والموظفين والسجلات) في ملف، واستعدها على أي جهاز.</p>
-    <div class="row"><button type="button" id="bkSave">حفظ نسخة احتياطية</button>
-    <label class="filebtn" for="bkLoad">استعادة من ملف<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
-  </details>
+    <p class="note" id="store">جارٍ الاتصال…</p>
+  </section>
 </main>
+
+<nav class="tabs" aria-label="الأقسام الرئيسية">
+  <button type="button" data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg><span>اليوم</span></button>
+  <button type="button" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg><span>الكشف</span></button>
+  <button type="button" data-tab="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M10 20V5M15 20v-7M20 20v-4"/></svg><span>التقرير</span></button>
+  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>الإعدادات</span></button>
+</nav>
 
 <div id="pick" role="dialog" aria-modal="true" aria-labelledby="pickT">
   <div class="box">
@@ -360,6 +435,11 @@ function renderList(){
       `</div><select data-i="${i}" data-k="${i}-s" aria-label="حالة أخرى لـ ${esc(e.name)}" class="${isO?'on':''}"><option value="">أخرى…</option>${others.map(o=>`<option value="${esc(o)}"${o===m?' selected':''}>${esc(lbl(o))}</option>`).join('')}${isO&&!others.includes(m)?`<option selected>${esc(m)}</option>`:''}<option value="__new">+ إضافة حالة</option></select></div></div>`;
   });
   $('list').innerHTML=h||'<p class="note">لا توجد أسماء بعد. أضف الأقسام ثم الأسماء من الخانة أعلاه أو من «الموظفون».</p>';
+  { const st=roll.map(e=>{const r=recOf(e.name,today);return r?(r.status||'✓'):''});
+    const c=f=>st.filter(f).length,P=c(m=>m==='✓');
+    $('kA').textContent=c(m=>m==='غ');$('kE').textContent=c(m=>m==='مستأذن');
+    $('kO').textContent=c(m=>m&&!['✓','غ','مستأذن'].includes(m));$('kN').textContent=c(m=>!m);
+    $('ring').style.setProperty('--p',roll.length?Math.round(P/roll.length*100):0); }
   if(k)$('list').querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
 }
 async function setFor(e,date,j,val,stamp){
@@ -392,7 +472,7 @@ $('allP').addEventListener('click',async()=>{
 async function addQuick(){
   const name=norm($('qName').value),dept=$('qDept').value;
   if(!name){$('qName').focus();return}
-  if(!dept){msg(depts.length?'اختر القسم':'أضف قسمًا أولًا');if(!depts.length)$('deptBox').open=true;else $('qDept').focus();return}
+  if(!dept){msg(depts.length?'اختر القسم':'أضف قسمًا أولًا');if(!depts.length){$('deptBox').open=true;show('more')}else $('qDept').focus();return}
   if(emps.some(e=>e.name===name)){msg('الاسم موجود مسبقًا');return}
   const e={id:uid(),name,dept};emps.push(e);$('qName').value='';$('qName').focus();render();
   try{await put(ecol,e)}catch(x){}
@@ -634,9 +714,19 @@ $('bkLoad').addEventListener('change',async ev=>{
   }catch(e){msg('الملف غير صالح')}
 });
 
-function fitPaper(){const w=$('fit').clientWidth,z=Math.min(1,w/720);$('paper').style.zoom=z;$('mpaper').style.zoom=z}
-const fitObs=new ResizeObserver(fitPaper);fitObs.observe($('fit'));
-loadLocal();tick();render();remInit();
+function fitPaper(){const w=$('fit').clientWidth||$('mfit').clientWidth;if(!w)return;const z=Math.min(1,w/720);$('paper').style.zoom=z;$('mpaper').style.zoom=z}
+const fitObs=new ResizeObserver(fitPaper);fitObs.observe($('fit'));fitObs.observe($('mfit'));
+const TABS=['today','week','report','more'];
+function show(t){
+  if(!TABS.includes(t))t='today';
+  TABS.forEach(x=>{$('s-'+x).hidden=x!==t});
+  document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);
+  scrollTo(0,0);fitPaper();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+loadLocal();tick();render();remInit();show(location.hash.slice(1));
 if(!depts.length)$('deptBox').open=true;
 setInterval(()=>{const before=$('aDate').textContent;tick();if($('aDate').textContent!==before)render()},1000);
 
