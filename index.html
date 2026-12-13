@@ -282,6 +282,16 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 1px 0 #ffffff0f inset,0 1px 2px #00000080,0 3px 8px #00000059;--sh-up:0 1px 0 #ffffff14 inset,0 3px 6px #00000080,0 8px 16px #00000059;--sh-in:inset 0 2px 5px #00000099}}
 :root[data-theme=dark]{--sh:0 1px 0 #ffffff0f inset,0 1px 2px #00000080,0 3px 8px #00000059;--sh-up:0 1px 0 #ffffff14 inset,0 3px 6px #00000080,0 8px 16px #00000059;--sh-in:inset 0 2px 5px #00000099}
 @media(prefers-reduced-motion:reduce){button,.btn,.filebtn{transition:none}button:active,.btn:active{transform:none}}
+
+/* ---------- status row layout (v1.7): name + "other" on top, 4 equal buttons below ---------- */
+.emp,#list .emp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who sel" "seg seg";gap:7px 10px;align-items:center}
+.emp .who{grid-area:who;min-width:0}
+.emp .who b{white-space:normal;overflow-wrap:anywhere}
+.emp .opts{display:contents}
+.emp .seg{grid-area:seg;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.emp .seg button{flex:none;padding:2px 0;font-size:13.5px;white-space:nowrap;overflow:visible;text-overflow:clip;min-height:36px}
+.emp .opts select,.emp .opts select.on{grid-area:sel;width:auto;max-width:96px;min-height:30px;font-size:12.5px;padding:2px 6px;border-radius:15px}
+@media(max-width:400px){.emp .seg button{font-size:13px;padding:2px 0}.emp .opts select{max-width:104px;padding:2px 4px}}
 </style>
 </head>
 <body>
