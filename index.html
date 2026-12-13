@@ -336,10 +336,29 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
 .thseg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
 .thseg button{border:0;border-radius:0;box-shadow:none;background-image:none;min-height:38px}
 .thseg button[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);font-weight:700}
+
+/* ---------- accents ---------- */
+:root[data-accent=green]{--band:light-dark(#0f4a36,#11241d);--pri:light-dark(#0f4a36,#e6f2ec);--blue:light-dark(#1d6b4f,#8fd3b0);--soft:light-dark(#eff5f2,#182a23);--bg:light-dark(#f2f6f4,#0b1511)}
+:root[data-accent=maroon]{--band:light-dark(#5c1a2c,#26141a);--pri:light-dark(#5c1a2c,#f4e8eb);--blue:light-dark(#8e2440,#eba3b4);--soft:light-dark(#f7f0f2,#2c1a20);--bg:light-dark(#f7f3f4,#150c0f)}
+:root[data-accent=teal]{--band:light-dark(#0e4652,#0f2227);--pri:light-dark(#0e4652,#e4f1f3);--blue:light-dark(#16707f,#86cfdb);--soft:light-dark(#eef5f6,#16292e);--bg:light-dark(#f1f6f7,#0a1417)}
+:root[data-accent=gold]{--band:light-dark(#5a4116,#231c10);--pri:light-dark(#5a4116,#f4eddf);--blue:light-dark(#8a6420,#e2c27f);--soft:light-dark(#f7f3ea,#2a2215);--bg:light-dark(#f7f5f0,#13100a)}
+:root[data-accent=plum]{--band:light-dark(#35235c,#1c1729);--pri:light-dark(#35235c,#eeeaf6);--blue:light-dark(#5b3fa0,#bba8ea);--soft:light-dark(#f3f0f8,#231d33);--bg:light-dark(#f5f3f8,#0f0c16)}
+.acl{font:700 13px var(--k);margin:14px 0 8px}
+.sws{display:flex;flex-wrap:wrap;gap:12px}
+.sws button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--c);background-image:linear-gradient(145deg,#ffffff33,#0000 55%);border:2px solid var(--pan);box-shadow:0 0 0 1px var(--line),0 2px 5px #0003;position:relative}
+.sws button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink),0 2px 6px #0004}
+.sws button[aria-pressed=true]::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:15px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+/* ---------- department colours + avatars ---------- */
+.gw{--dc:light-dark(hsl(var(--h,214) 52% 40%),hsl(var(--h,214) 62% 72%));--dt:light-dark(hsl(var(--h,214) 45% 96%),hsl(var(--h,214) 30% 17%));position:relative}
+.gw::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--dc);z-index:1;pointer-events:none}
+#list .gw .grp,#list .gw .grp:hover{color:var(--dc);background:var(--dt)}
+.gw .grp span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dc);margin-inline-end:7px;vertical-align:middle}
+.av{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font:700 14px/1 var(--k);color:light-dark(#fff,hsl(var(--h,214) 40% 12%));background:var(--dc,var(--blue));background-image:linear-gradient(150deg,#ffffff38,#0000 60%);box-shadow:0 1px 2px #0000002e;align-self:center}
+.emp .who{align-items:center;column-gap:8px}
 </style>
 </head>
 <body>
-<script>try{const t=localStorage.getItem("attendance-theme-v1");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem("attendance-theme-v1");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;const a=localStorage.getItem("attendance-accent-v1");if(a&&a!=="navy")document.documentElement.dataset.accent=a}catch(e){}</script>
 <header class="top">
   <div class="tw">
     <div><h1>تسجيل الحضور</h1>
@@ -448,7 +467,11 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
         <summary>المظهر</summary>
         <div class="in"><div class="seg thseg" role="group" aria-label="المظهر">
           <button type="button" data-th="auto">تلقائي</button><button type="button" data-th="light">فاتح</button><button type="button" data-th="dark">داكن</button>
-        </div><p class="note">«تلقائي» يتبع إعداد الجوال.</p></div>
+        </div><p class="note">«تلقائي» يتبع إعداد الجوال.</p>
+          <div class="acl">لون التطبيق</div>
+          <div class="sws" role="group" aria-label="لون التطبيق">
+            <button type="button" data-ac="navy" style="--c:#14213d" aria-label="كحلي"></button><button type="button" data-ac="green" style="--c:#0f4a36" aria-label="أخضر"></button><button type="button" data-ac="maroon" style="--c:#5c1a2c" aria-label="عنابي"></button><button type="button" data-ac="teal" style="--c:#0e4652" aria-label="فيروزي"></button><button type="button" data-ac="gold" style="--c:#5a4116" aria-label="ذهبي"></button><button type="button" data-ac="plum" style="--c:#35235c" aria-label="بنفسجي"></button>
+          </div><p class="note" id="acName"></p></div>
       </details>
       <details id="lockBox">
         <summary>قفل التطبيق برمز</summary>
@@ -622,11 +645,15 @@ const QUICK=[['✓','حاضر','p'],['مستأذن','مستأذن',''],['غ','غ
 let roll=[],popName=null;
 const LSG='attendance-collapsed-v1';
 let shutG=[];try{shutG=JSON.parse(localStorage.getItem(LSG)||'[]')}catch(e){}
+const HUES=[214,152,352,34,268,188,14,96,320,58];
+const hueOf=i=>HUES[(i<0?0:i)%HUES.length];
+function initial(n){const w=String(n).trim().split(/\s+/);let x=w[0]||'';if((x==='عبد'||x==='أبو'||x==='ابو'||x==='آل')&&w[1])x=w[1];if(/^(ال)/.test(x)&&x.length>3)x=x.slice(2);return (x.match(/\p{L}/u)||['؟'])[0]}
 function renderList(){
   const d=new Date(),today=ymd(d);
   $('rollDay').textContent=DAYS[d.getDay()];
   const order=sortedDepts().map(x=>x.name),di=n=>{const i=order.indexOf(n);return i<0?999:i};
   roll=[...emps].sort((a,b)=>di(a.dept)-di(b.dept)||a.dept.localeCompare(b.dept,'ar'));
+  const gOrd=[...new Set(roll.map(x=>x.dept))];
   const k=document.activeElement?.dataset?.k;
   const others=allOps().filter(o=>!QUICK.some(q=>q[0]===o));
   let h='',last=null;
@@ -634,11 +661,11 @@ function renderList(){
     if(e.dept!==last){
       if(last!==null)h+='</div></div></div>';
       const g=roll.filter(x=>x.dept===e.dept),gp=g.filter(x=>{const r=recOf(x.name,today);return r&&!r.status}).length,shut=shutG.includes(e.dept);
-      h+=`<div class="gw${shut?' shut':''}"><button type="button" class="grp" data-g="${esc(e.dept)}" aria-expanded="${!shut}"><span>${esc(e.dept)}</span><span class="gc">${gp} من ${g.length}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="gb"><div${shut?' inert':''}>`;
+      h+=`<div class="gw${shut?' shut':''}" style="--h:${hueOf(gOrd.indexOf(e.dept))}"><button type="button" class="grp" data-g="${esc(e.dept)}" aria-expanded="${!shut}"><span>${esc(e.dept)}</span><span class="gc">${gp} من ${g.length}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="gb"><div${shut?' inert':''}>`;
       last=e.dept}
     const r=recOf(e.name,today),m=r?(r.status||'✓'):'';
     const isO=m&&!QUICK.some(q=>q[0]===m);
-    h+=`<div class="sw${e.name===popName?' pop':''}" data-i="${i}"><div class="sbg" aria-hidden="true"><span class="l">✓ حاضر</span><span class="r">غائب ✕</span></div><div class="emp"><div class="who"><b>${esc(e.name)}</b>${r?`<span class="bdg ${m==='✓'?'sp':m==='غ'?'sa':'so'}">${esc(m==='✓'?'حاضر':m==='غ'?'غائب':m==='!'?'إجازة':m)}</span>${r.time?`<small>${esc(r.time)}</small>`:''}`:'<span class="bdg sn">لم يُسجَّل</span>'}</div><div class="opts"><div class="seg">`+
+    h+=`<div class="sw${e.name===popName?' pop':''}" data-i="${i}"><div class="sbg" aria-hidden="true"><span class="l">✓ حاضر</span><span class="r">غائب ✕</span></div><div class="emp"><div class="who"><span class="av" aria-hidden="true">${esc(initial(e.name))}</span><b>${esc(e.name)}</b>${r?`<span class="bdg ${m==='✓'?'sp':m==='غ'?'sa':'so'}">${esc(m==='✓'?'حاضر':m==='غ'?'غائب':m==='!'?'إجازة':m)}</span>${r.time?`<small>${esc(r.time)}</small>`:''}`:'<span class="bdg sn">لم يُسجَّل</span>'}</div><div class="opts"><div class="seg">`+
       QUICK.map(([v,t,c])=>`<button type="button" class="${c}" data-i="${i}" data-v="${esc(v)}" data-k="${i}-${esc(v)}" aria-pressed="${m===v}">${t}</button>`).join('')+
       `</div><select data-i="${i}" data-k="${i}-s" aria-label="حالة أخرى لـ ${esc(e.name)}" class="${isO?'on':''}"><option value="">أخرى…</option>${others.map(o=>`<option value="${esc(o)}"${o===m?' selected':''}>${esc(lbl(o))}</option>`).join('')}${isO&&!others.includes(m)?`<option selected>${esc(m)}</option>`:''}<option value="__new">+ إضافة حالة</option></select></div></div></div>`;
   });
@@ -979,8 +1006,17 @@ function applyTheme(t){
   const dark=t==='dark'||(t==='auto'&&mqD.matches);
   $('thBtn').innerHTML=dark?SUN:MOON;$('thBtn').setAttribute('aria-label',dark?'المظهر الفاتح':'المظهر الداكن');
   document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));
-  document.querySelector('meta[name=theme-color]').content=dark?'#151d2e':'#14213d';
+  applyAcc(curAcc());
 }
+const LSA='attendance-accent-v1',ACN={navy:'كحلي',green:'أخضر',maroon:'عنابي',teal:'فيروزي',gold:'ذهبي',plum:'بنفسجي'};
+const curAcc=()=>{try{const a=localStorage.getItem(LSA);return ACN[a]?a:'navy'}catch(e){return 'navy'}};
+function applyAcc(a){
+  if(a==='navy')delete document.documentElement.dataset.accent;else document.documentElement.dataset.accent=a;
+  document.querySelectorAll('[data-ac]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ac===a));
+  $('acName').textContent='اللون الحالي: '+ACN[a];
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.querySelector('.top')).backgroundColor;
+}
+document.querySelectorAll('[data-ac]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem(LSA,b.dataset.ac)}catch(e){}applyAcc(b.dataset.ac)}));
 function setTheme(t){try{localStorage.setItem(LST,t)}catch(e){}applyTheme(t)}
 const curTheme=()=>{try{return localStorage.getItem(LST)||'auto'}catch(e){return 'auto'}};
 $('thBtn').addEventListener('click',()=>{const t=curTheme(),dark=t==='dark'||(t==='auto'&&mqD.matches);setTheme(dark?'light':'dark')});
