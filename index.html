@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0a1322);--pan:light-dark(#fff,#111d31);--ink:light-dark(#14213d,#e6eaf2);--mut:light-dark(#5b6579,#9aa5b8);--line:light-dark(#e2e5eb,#22304a);--band:#14213d;--acc:#9b1c31;--ok:#1d6b4f;--k:"Noto Kufi Arabic",Tahoma,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -453,7 +454,8 @@ $('pdf').addEventListener('click',async()=>{
   if(!dl){msg('التنزيل غير متاح هنا');return}
   const b=$('pdf');b.disabled=true;b.textContent='جارٍ التجهيز…';
   try{
-    libs=libs||Promise.all([loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+    const lib=(f,u)=>window.claude?loadJs(u):loadJs('lib/'+f).catch(()=>loadJs(u));
+    libs=libs||Promise.all([lib('html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),lib('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     await libs;
     const sh=$('sheet');sh.innerHTML=sheetHTML(false);
     await document.fonts?.ready;
@@ -517,6 +519,19 @@ setInterval(()=>{const before=$('aDate').textContent;tick();if($('aDate').textCo
   const c=window.claude;
   if(!c){
     // standalone (GitHub Pages / installed app): direct downloads, data kept in this browser
+    const cap=window.Capacitor,nat=cap?.isNativePlatform?.();
+    if(nat){
+      // Android app: write the file, then open the share sheet (save to Files, Drive, WhatsApp…)
+      const {Filesystem,Share}=cap.Plugins;
+      dl={save:async({filename,data})=>{
+        const b=data instanceof Blob?data:new Blob([data]);
+        const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+        const w=await Filesystem.writeFile({path:filename,data:b64,directory:'CACHE'});
+        try{await Filesystem.writeFile({path:'Download/'+filename,data:b64,directory:'EXTERNAL_STORAGE',recursive:true})}catch(e){}
+        await Share.share({title:filename,files:[w.uri]}).catch(()=>{});
+        return{status:'saved'}}};
+      $('store').textContent='البيانات محفوظة داخل التطبيق على هذا الجهاز. احفظ نسخة احتياطية بين حين وآخر.';
+      return}
     dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{status:'saved'}}};
     $('store').textContent='البيانات محفوظة في هذا المتصفح على هذا الجهاز. احفظ نسخة احتياطية بين حين وآخر.';
     if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
