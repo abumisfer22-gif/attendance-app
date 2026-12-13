@@ -263,6 +263,25 @@ button.pri,button.pri:hover,:root[data-theme=dark] button.pri{background:var(--p
 @media(max-width:400px){.seg button{padding:2px 3px;font-size:12.5px}.opts select{max-width:78px;font-size:12.5px}}
 .k b{margin-inline-end:2px}
 @media(max-width:400px){.opts select{max-width:66px;padding:2px}}
+
+/* ---------- raised buttons (v1.5) ---------- */
+:root{--sh:light-dark(0 1px 0 #ffffff inset,0 1px 2px #14213d1f,0 2px 6px #14213d14);--sh-up:light-dark(0 1px 0 #ffffff inset,0 2px 4px #14213d24,0 6px 14px #14213d1a);--sh-in:light-dark(inset 0 2px 4px #14213d26,inset 0 1px 1px #14213d1a);--hl:light-dark(#ffffff,#ffffff14)}
+button,.btn,.filebtn,.nav,.seg,.opts select,.add select{box-shadow:var(--sh)}
+button,.btn,.filebtn{background-image:linear-gradient(180deg,var(--hl),transparent 70%);transition:box-shadow .15s,transform .1s,background-color .18s,color .18s}
+button:hover,.btn:hover,.filebtn:hover{box-shadow:var(--sh-up)}
+button:active,.btn:active,.filebtn:active{transform:translateY(1px);box-shadow:var(--sh-in)}
+button.pri,.wa{background-image:linear-gradient(180deg,#ffffff26,#00000014);box-shadow:0 1px 0 #ffffff33 inset,0 2px 4px #0000002e,0 4px 10px #00000021}
+button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
+.nav button,.seg button{box-shadow:none}
+.nav,.seg{border-radius:9px}
+.seg button[aria-pressed=true]{background-image:linear-gradient(180deg,#ffffff1f,#00000014);box-shadow:inset 0 1px 0 #ffffff26}
+.seg button:active{box-shadow:var(--sh-in)}
+.tabs button,.grp,.chip button,.log td button,.list summary,#undo button{box-shadow:none;background-image:none}
+.tabs button:active{transform:none}
+.hero,.card{box-shadow:0 1px 2px light-dark(#14213d0f,#0000004d),0 4px 14px light-dark(#14213d0d,#00000040)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 1px 0 #ffffff0f inset,0 1px 2px #00000080,0 3px 8px #00000059;--sh-up:0 1px 0 #ffffff14 inset,0 3px 6px #00000080,0 8px 16px #00000059;--sh-in:inset 0 2px 5px #00000099}}
+:root[data-theme=dark]{--sh:0 1px 0 #ffffff0f inset,0 1px 2px #00000080,0 3px 8px #00000059;--sh-up:0 1px 0 #ffffff14 inset,0 3px 6px #00000080,0 8px 16px #00000059;--sh-in:inset 0 2px 5px #00000099}
+@media(prefers-reduced-motion:reduce){button,.btn,.filebtn{transition:none}button:active,.btn:active{transform:none}}
 </style>
 </head>
 <body>
