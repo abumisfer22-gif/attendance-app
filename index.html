@@ -292,6 +292,19 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
 .emp .seg button{flex:none;padding:2px 0;font-size:13.5px;white-space:nowrap;overflow:visible;text-overflow:clip;min-height:36px}
 .emp .opts select,.emp .opts select.on{grid-area:sel;width:auto;max-width:96px;min-height:30px;font-size:12.5px;padding:2px 6px;border-radius:15px}
 @media(max-width:400px){.emp .seg button{font-size:13px;padding:2px 0}.emp .opts select{max-width:104px;padding:2px 4px}}
+
+/* ---------- signatures ---------- */
+.paper img.sig{height:38px;max-width:150px;vertical-align:middle;object-fit:contain}
+.paper .sigbox{display:inline-block;min-width:120px;border-bottom:1px dashed #9aa5b8;cursor:pointer;vertical-align:middle;line-height:1.2;color:#6b7385}
+.paper .sigbox:hover{background:#eef2f9}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sigc{display:grid;gap:5px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12.5px;color:var(--mut)}
+.sigprev{height:52px;border-radius:6px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.sigprev img{max-height:46px;max-width:100%}.sigprev span{color:#9aa5b8;font-size:12px}
+#sigDlg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+#sigDlg .box{background:var(--pan);color:var(--ink);border-radius:14px;padding:14px;width:min(520px,100%);display:grid;gap:10px;box-shadow:0 10px 40px #0006}
+#pad{width:100%;height:200px;background:#fff;border:1px dashed #9aa5b8;border-radius:10px;touch-action:none;cursor:crosshair}
+#sigDlg .row button{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -379,6 +392,10 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
           <label for="sSub">الوصف<input id="sSub"></label>
           <label for="sPrep">المسؤول المباشر (المُعِدّ)<input id="sPrep" placeholder="الاسم"></label>
           <label for="sMgr">المدير<input id="sMgr" placeholder="يُترك فارغًا للتعبئة اليدوية"></label>
+          <div class="sigs">
+            <div class="sigc"><span>توقيع المسؤول المباشر</span><div class="sigprev" id="pv-sigPrep"></div><button type="button" data-open="sigPrep">توقيع</button></div>
+            <div class="sigc"><span>توقيع المدير</span><div class="sigprev" id="pv-sigMgr"></div><button type="button" data-open="sigMgr">توقيع</button></div>
+          </div>
         </div>
       </details>
       <details id="remBox" hidden>
@@ -417,6 +434,14 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
   <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>الإعدادات</span></button>
 </nav>
 
+<div id="sigDlg" role="dialog" aria-modal="true" aria-labelledby="sigT">
+  <div class="box">
+    <b id="sigT">التوقيع</b>
+    <p class="note" style="margin:0">وقّع بإصبعك داخل المربع.</p>
+    <canvas id="pad" aria-label="مساحة التوقيع"></canvas>
+    <div class="row" style="margin:0"><button type="button" id="sigSave" class="pri">حفظ التوقيع</button><button type="button" id="sigClear">مسح</button><button type="button" id="sigDel">حذف التوقيع</button><button type="button" id="sigCancel">إلغاء</button></div>
+  </div>
+</div>
 <div id="pick" role="dialog" aria-modal="true" aria-labelledby="pickT">
   <div class="box">
     <b id="pickT"></b>
@@ -487,6 +512,11 @@ function rows(){
 const recOf=(name,date)=>recs.find(r=>r.name===name&&r.date===date);
 const mark=r=>!r?'':(r.status||'✓');
 
+const okSig=v=>typeof v==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v)&&v.length<400000;
+function sig(k,live){
+  const v=okSig(sets[k])?`<img class="sig" src="${sets[k]}" alt="توقيع">`:'……………………………';
+  return live?`<span class="sigbox" data-sig="${k}" role="button" tabindex="0" title="اضغط للتوقيع">${v}</span>`:v;
+}
 function sheetHTML(live){
   const {days,list}=rows();grid=list;
   const end=addDays(week,4),h=hij(week),today=ymd(new Date());
@@ -505,8 +535,8 @@ function sheetHTML(live){
   <tbody>${body||`<tr><td colspan="8" class="empty">لا يوجد موظفون بعد — أضف الأقسام والموظفين، أو سجّل الحضور من النموذج.</td></tr>`}</tbody></table>
   <div class="legend"><b>دليل رموز المتابعة:</b> &nbsp;( ✓ ) حاضر &nbsp;|&nbsp; ( غ ) غائب &nbsp;|&nbsp; مستأذن &nbsp;|&nbsp; استلام &nbsp;|&nbsp; ( ! ) إجازة رسمية أو مرضية</div>
   <table class="sign"><tr><th>إعداد ومراجعة المسؤول المباشر</th><th>اعتماد المدير</th></tr>
-  <tr><td>الاسم: ${esc(sets.prep)||'……………………………………'}<br>التوقيع: ……………………………<br>التاريخ: ${hStr(end)}</td>
-  <td>الاسم: ${esc(sets.mgr)||'……………………………………'}<br>التوقيع والختم: ……………………………<br>التاريخ: &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp;14 هـ</td></tr></table>`;
+  <tr><td>الاسم: ${esc(sets.prep)||'……………………………………'}<br>التوقيع: ${sig('sigPrep',live)}<br>التاريخ: ${hStr(end)}</td>
+  <td>الاسم: ${esc(sets.mgr)||'……………………………………'}<br>التوقيع والختم: ${sig('sigMgr',live)}<br>التاريخ: &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp;14 هـ</td></tr></table>`;
 }
 
 function render(){
@@ -517,7 +547,7 @@ function render(){
   for(const id of ['qDept','newEmpDept']){const s=$(id),cur=s.value;s.innerHTML='<option value="">القسم</option>'+sd.map(d=>`<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('');s.value=sd.some(d=>d.name===cur)?cur:''}
   $('dCount').textContent=depts.length;$('eCount').textContent=emps.length;
   $('dChips').innerHTML=sd.length?sd.map(d=>`<span class="chip">${esc(d.name)}<button type="button" data-dd="${esc(d.id)}" aria-label="حذف قسم ${esc(d.name)}">×</button></span>`).join(''):'<span class="note">لا توجد أقسام بعد.</span>';
-  renderList();renderReport();
+  renderList();renderReport();renderSigs();
   $('eChips').innerHTML=emps.length?emps.map(e=>`<span class="chip">${esc(e.name)} <small>${esc(e.dept)}</small><button type="button" data-de="${esc(e.id)}" aria-label="حذف ${esc(e.name)}">×</button></span>`).join(''):'<span class="note">لا يوجد موظفون بعد.</span>';
   fillOps();
   $('paper').innerHTML=sheetHTML(true);
@@ -794,8 +824,8 @@ function reportHTML(){
   ${list.length?`<tr class="tot"><td colspan="3">الإجمالي</td>${tot.map(n=>`<td>${n}</td>`).join('')}<td>${totNo}</td><td>${tp}%</td></tr>`:''}</tbody></table>
   <div class="fn">أيام الدوام: من الأحد إلى الخميس داخل الشهر حتى تاريخ اليوم. نسبة الحضور = (حاضر + استلام) ÷ أيام الدوام.</div>
   <table class="sign"><tr><th>إعداد ومراجعة المسؤول المباشر</th><th>اعتماد المدير</th></tr>
-  <tr><td>الاسم: ${esc(sets.prep)||'……………………………………'}<br>التوقيع: ……………………………</td>
-  <td>الاسم: ${esc(sets.mgr)||'……………………………………'}<br>التوقيع والختم: ……………………………</td></tr></table>`;
+  <tr><td>الاسم: ${esc(sets.prep)||'……………………………………'}<br>التوقيع: ${sig('sigPrep',false)}</td>
+  <td>الاسم: ${esc(sets.mgr)||'……………………………………'}<br>التوقيع والختم: ${sig('sigMgr',false)}</td></tr></table>`;
 }
 function renderReport(){
   $('mpaper').innerHTML=reportHTML();
@@ -844,6 +874,42 @@ async function remInit(){
 }
 
 /* ---------- boot ---------- */
+/* ---------- handwritten signatures ---------- */
+let sigKey=null,inked=false;
+const sPad=$('pad'),pctx=sPad.getContext('2d');
+function openSig(k){
+  sigKey=k;$('sigT').textContent=k==='sigMgr'?'توقيع المدير':'توقيع المسؤول المباشر';
+  $('sigDel').hidden=!okSig(sets[k]);
+  $('sigDlg').style.display='flex';
+  const r=sPad.getBoundingClientRect(),d=Math.max(2,devicePixelRatio||1);
+  sPad.width=Math.round(r.width*d);sPad.height=Math.round(r.height*d);
+  pctx.setTransform(d,0,0,d,0,0);pctx.lineCap='round';pctx.lineJoin='round';pctx.lineWidth=2.6;pctx.strokeStyle='#14213d';
+  inked=false;
+}
+function closeSig(){$('sigDlg').style.display='none';sigKey=null}
+let pen=null;
+sPad.addEventListener('pointerdown',e=>{e.preventDefault();sPad.setPointerCapture(e.pointerId);const r=sPad.getBoundingClientRect();pen={x:e.clientX-r.left,y:e.clientY-r.top};pctx.beginPath();pctx.arc(pen.x,pen.y,1.2,0,7);pctx.fillStyle='#14213d';pctx.fill();inked=true});
+sPad.addEventListener('pointermove',e=>{if(!pen)return;const r=sPad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  pctx.beginPath();pctx.moveTo(pen.x,pen.y);pctx.quadraticCurveTo(pen.x,pen.y,(pen.x+x)/2,(pen.y+y)/2);pctx.lineTo(x,y);pctx.stroke();pen={x,y}});
+const penUp=()=>{pen=null};sPad.addEventListener('pointerup',penUp);sPad.addEventListener('pointercancel',penUp);
+$('sigClear').addEventListener('click',()=>{pctx.clearRect(0,0,sPad.width,sPad.height);inked=false});
+$('sigCancel').addEventListener('click',closeSig);
+$('sigDlg').addEventListener('click',e=>{if(e.target.id==='sigDlg')closeSig()});
+async function saveSets(){try{if(sdoc)await sdoc.set({...sets});else saveLocal()}catch(e){msg('تعذّر الحفظ')}}
+$('sigSave').addEventListener('click',async()=>{
+  if(!inked){msg('ارسم التوقيع أولًا');return}
+  // crop to the drawn area
+  const w=sPad.width,h=sPad.height,px=pctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(px[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const m=8,cw=Math.min(w,x1-x0+2*m),ch=Math.min(h,y1-y0+2*m),c=document.createElement('canvas'),sc=Math.min(1,360/cw);
+  c.width=Math.round(cw*sc);c.height=Math.round(ch*sc);c.getContext('2d').drawImage(sPad,Math.max(0,x0-m),Math.max(0,y0-m),cw,ch,0,0,c.width,c.height);
+  sets[sigKey]=c.toDataURL('image/png');const k=sigKey;closeSig();render();await saveSets();msg(k==='sigMgr'?'تم حفظ توقيع المدير':'تم حفظ توقيع المسؤول',true);
+});
+$('sigDel').addEventListener('click',async()=>{const k=sigKey;delete sets[k];closeSig();render();await saveSets();msg('تم حذف التوقيع',true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[data-sig]');if(b)openSig(b.dataset.open||b.dataset.sig)});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-sig]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSig(b.dataset.sig)}});
+function renderSigs(){for(const k of ['sigPrep','sigMgr']){const el=$('pv-'+k);el.innerHTML=okSig(sets[k])?`<img src="${sets[k]}" alt="">`:'<span>لا يوجد</span>'}}
+
 /* ---------- backup ---------- */
 $('bkSave').addEventListener('click',async()=>{
   if(!dl){msg('التنزيل غير متاح هنا');return}
@@ -859,6 +925,7 @@ $('bkLoad').addEventListener('change',async ev=>{
     const merge=(a,b)=>{const m=new Map(a.map(o=>[o.id,o]));b.forEach(o=>m.set(o.id,o));return[...m.values()]};
     depts=merge(depts,nd);emps=merge(emps,ne);recs=merge(recs,nr);
     if(d.sets&&typeof d.sets==='object')for(const k of ['title','sub','prep','mgr'])if(typeof d.sets[k]==='string')sets[k]=d.sets[k];
+    for(const k of ['sigPrep','sigMgr'])if(okSig(d.sets[k]))sets[k]=d.sets[k];
     if(d.sets&&Array.isArray(d.sets.statuses))sets.statuses=[...new Set([...custom(),...d.sets.statuses.filter(x=>typeof x==='string')])];
     render();
     if(col){for(const o of nr)await put(col,o);for(const o of nd)await put(dcol,o);for(const o of ne)await put(ecol,o);await sdoc.set({...sets})}else saveLocal();
