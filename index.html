@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تسجيل الحضور</title>
-<meta name="claude:search" content="تطبيق لتسجيل حضور الموظفين وكشف أسبوعي من الأحد إلى الخميس: قائمة بأسماء الموظفين مجمّعة حسب القسم وأمام كل اسم أزرار الحالة (حاضر، مستأذن، غائب، استلام أو حالة مضافة) ويُضاف التاريخ واليوم والوقت تلقائيًا، ويُعرض الموظفون مجمّعين حسب القسم مع علامة حضور أو حالة لكل يوم، والتاريخ الهجري والميلادي للأسبوع، ودليل الرموز وخانات الاعتماد والتوقيع. يُطبع الكشف ملف PDF، وفيه تقرير شهري هجري لكل موظف بنسبة الحضور، ونسخ ملخص اليوم. واجهة تطبيق بتبويبات، وتسجيل الحالة بسحب الاسم. Weekly staff attendance register, sign-in sheet, roll call form.">
+<meta name="claude:search" content="تطبيق لتسجيل حضور الموظفين وكشف أسبوعي من الأحد إلى الخميس: قائمة بأسماء الموظفين مجمّعة حسب القسم وأمام كل اسم أزرار الحالة (حاضر، مستأذن، غائب، استلام أو حالة مضافة) ويُضاف التاريخ واليوم والوقت تلقائيًا، ويُعرض الموظفون مجمّعين حسب القسم مع علامة حضور أو حالة لكل يوم، والتاريخ الهجري والميلادي للأسبوع، ودليل الرموز وخانات الاعتماد والتوقيع. يُطبع الكشف ملف PDF، وفيه تقرير شهري هجري لكل موظف بنسبة الحضور، ونسخ ملخص اليوم. واجهة تطبيق بتبويبات، وتسجيل الحالة بسحب الاسم، وتوقيع يدوي، وشعار الجهة في الكشف، وقفل التطبيق برمز. Weekly staff attendance register, sign-in sheet, roll call form.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14213d">
 <link rel="icon" href="icon-192.png">
@@ -305,6 +305,28 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
 #sigDlg .box{background:var(--pan);color:var(--ink);border-radius:14px;padding:14px;width:min(520px,100%);display:grid;gap:10px;box-shadow:0 10px 40px #0006}
 #pad{width:100%;height:200px;background:#fff;border:1px dashed #9aa5b8;border-radius:10px;touch-action:none;cursor:crosshair}
 #sigDlg .row button{flex:1 1 auto}
+
+/* ---------- logo + lock ---------- */
+.paper .hd{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.paper img.logo{max-height:64px;max-width:150px;object-fit:contain}
+.logoc{margin-bottom:8px}.logoc .sigprev{height:70px}.logoc .sigprev img{max-height:62px}
+#lock{position:fixed;inset:0;z-index:50;background:var(--band);color:#fff;display:grid;place-items:center;padding:24px}
+#lock[hidden]{display:none!important}
+.lk{display:grid;justify-items:center;gap:14px;width:min(320px,100%)}
+.lki{width:44px;height:44px;fill:none;stroke:light-dark(#fff,var(--ink));stroke-width:1.6;stroke-linecap:round}
+#lkT{font:700 17px/1.3 var(--k);color:light-dark(#fff,var(--ink))}
+.dots{display:flex;gap:16px;margin:4px 0}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid light-dark(#ffffffb3,var(--mut));transition:background .12s}
+.dots i.on{background:light-dark(#fff,var(--ink));border-color:light-dark(#fff,var(--ink))}
+.dots.bad{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lkmsg{min-height:20px;font-size:13px;color:light-dark(#ffd5dc,var(--acc));text-align:center;line-height:1.6}
+.keys{direction:ltr;display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px}
+.keys button{width:72px;height:72px;border-radius:50%;font:500 26px Tajawal,sans-serif;color:light-dark(#fff,var(--ink));background:light-dark(#ffffff1a,var(--soft));border:1px solid light-dark(#ffffff26,var(--line));box-shadow:0 1px 0 #ffffff1f inset,0 3px 8px #00000040;background-image:none}
+.keys button:active{background:light-dark(#ffffff40,var(--line));transform:scale(.96)}
+.lkfoot{display:flex;gap:10px}
+.lkfoot button{background:none;border:0;box-shadow:none;color:light-dark(#c9d3e6,var(--mut));background-image:none}
+@media(prefers-reduced-motion:reduce){.dots.bad{animation:none}}
 </style>
 </head>
 <body>
@@ -392,6 +414,8 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
           <label for="sSub">الوصف<input id="sSub"></label>
           <label for="sPrep">المسؤول المباشر (المُعِدّ)<input id="sPrep" placeholder="الاسم"></label>
           <label for="sMgr">المدير<input id="sMgr" placeholder="يُترك فارغًا للتعبئة اليدوية"></label>
+          <div class="sigc logoc"><span>شعار الجهة (يظهر في رأس الكشف والتقرير)</span><div class="sigprev" id="pv-logo"></div>
+            <div class="row" style="margin:0"><label class="filebtn" for="logoIn">اختيار صورة الشعار<input type="file" id="logoIn" accept="image/*" hidden></label><button type="button" id="logoDel">حذف الشعار</button></div></div>
           <div class="sigs">
             <div class="sigc"><span>توقيع المسؤول المباشر</span><div class="sigprev" id="pv-sigPrep"></div><button type="button" data-open="sigPrep">توقيع</button></div>
             <div class="sigc"><span>توقيع المدير</span><div class="sigprev" id="pv-sigMgr"></div><button type="button" data-open="sigMgr">توقيع</button></div>
@@ -408,6 +432,14 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
             <button type="button" id="remSave" class="pri">حفظ</button>
           </div>
           <div class="note" id="remState"></div>
+        </div>
+      </details>
+      <details id="lockBox">
+        <summary>قفل التطبيق برمز</summary>
+        <div class="in">
+          <p class="note" id="lockState"></p>
+          <div class="row"><button type="button" id="lockSet" class="pri">تعيين رمز</button><button type="button" id="lockOff">إيقاف القفل</button><button type="button" id="lockNow">قفل الآن</button></div>
+          <p class="note">يُطلب الرمز عند فتح التطبيق، وبعد العودة إليه إذا غبت أكثر من دقيقة. الرمز خاص بهذا الجهاز.</p>
         </div>
       </details>
       <details id="bkBox">
@@ -434,6 +466,16 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
   <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>الإعدادات</span></button>
 </nav>
 
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden>
+  <div class="lk">
+    <svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.3"/></svg>
+    <b id="lkT">أدخل الرمز</b>
+    <div class="dots" id="dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+    <div class="lkmsg" id="lkMsg"></div>
+    <div class="keys" id="keys"></div>
+    <div class="lkfoot"><button type="button" id="lkCancel">إلغاء</button><button type="button" id="lkForgot">نسيت الرمز؟</button></div>
+  </div>
+</div>
 <div id="sigDlg" role="dialog" aria-modal="true" aria-labelledby="sigT">
   <div class="box">
     <b id="sigT">التوقيع</b>
@@ -513,6 +555,8 @@ const recOf=(name,date)=>recs.find(r=>r.name===name&&r.date===date);
 const mark=r=>!r?'':(r.status||'✓');
 
 const okSig=v=>typeof v==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v)&&v.length<400000;
+const okImg=v=>typeof v==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v)&&v.length<600000;
+const logoImg=()=>okImg(sets.logo)?`<img class="logo" src="${sets.logo}" alt="الشعار">`:'';
 function sig(k,live){
   const v=okSig(sets[k])?`<img class="sig" src="${sets[k]}" alt="توقيع">`:'……………………………';
   return live?`<span class="sigbox" data-sig="${k}" role="button" tabindex="0" title="اضغط للتوقيع">${v}</span>`:v;
@@ -528,7 +572,7 @@ function sheetHTML(live){
       days.map((d,j)=>{const m=mark(recOf(e.name,d));const cl=(m==='✓'?'ok':m==='غ'?'ab':'st')+(live&&d===today?' today':'');
         return `<td class="${cl}"${live?` data-e="${i}" data-d="${j}" tabindex="0" role="button" aria-label="${esc(e.name)} ${DAYS[j]}"`:''}>${esc(m)}</td>`}).join('')+'</tr>';
   });
-  return `<h3>${esc(sets.title)}</h3><div class="sub">${esc(sets.sub)}</div><div class="rule"></div>
+  return `<div class="hd"><div><h3>${esc(sets.title)}</h3><div class="sub">${esc(sets.sub)}</div></div>${logoImg()}</div><div class="rule"></div>
   <table class="info"><tr><th>بداية الأسبوع (الأحد):</th><td>${hStr(week)}</td><th>نهاية الأسبوع (الخميس):</th><td>${hStr(end)}</td></tr>
   <tr><th>الموافق ميلادي:</th><td>${gStr(week)} — ${gStr(end)}</td><th>رقم الكشف / الأسبوع:</th><td>${num}</td></tr></table>
   <table class="grid"><thead><tr><th style="width:5%">م</th><th style="width:25%">اسم الموظف</th><th style="width:17%">القسم</th>${[0,1,2,3,4].map(j=>`<th>${DAYS[j]}</th>`).join('')}</tr></thead>
@@ -547,7 +591,7 @@ function render(){
   for(const id of ['qDept','newEmpDept']){const s=$(id),cur=s.value;s.innerHTML='<option value="">القسم</option>'+sd.map(d=>`<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('');s.value=sd.some(d=>d.name===cur)?cur:''}
   $('dCount').textContent=depts.length;$('eCount').textContent=emps.length;
   $('dChips').innerHTML=sd.length?sd.map(d=>`<span class="chip">${esc(d.name)}<button type="button" data-dd="${esc(d.id)}" aria-label="حذف قسم ${esc(d.name)}">×</button></span>`).join(''):'<span class="note">لا توجد أقسام بعد.</span>';
-  renderList();renderReport();renderSigs();
+  renderList();renderReport();renderSigs();renderLogo();
   $('eChips').innerHTML=emps.length?emps.map(e=>`<span class="chip">${esc(e.name)} <small>${esc(e.dept)}</small><button type="button" data-de="${esc(e.id)}" aria-label="حذف ${esc(e.name)}">×</button></span>`).join(''):'<span class="note">لا يوجد موظفون بعد.</span>';
   fillOps();
   $('paper').innerHTML=sheetHTML(true);
@@ -816,7 +860,7 @@ function reportHTML(){
     return `<tr><td>${i+1}</td><td class="nm">${esc(e.name)}</td><td class="dp">${esc(e.dept)}</td>${c.map((n,j)=>`<td class="${j===2&&n?'ab':''}">${n||'—'}</td>`).join('')}<td>${none||'—'}</td><td class="pc">${work.length?pc+'%':'—'}<span class="meter"><i style="width:${pc}%"></i></span></td></tr>`;
   }).join('');
   const tp=work.length&&list.length?Math.round(totP/(work.length*list.length)*100):0;
-  return `<h3>تقرير الحضور الشهري</h3><div class="sub">${esc(sets.sub)}</div><div class="rule"></div>
+  return `<div class="hd"><div><h3>تقرير الحضور الشهري</h3><div class="sub">${esc(sets.sub)}</div></div>${logoImg()}</div><div class="rule"></div>
   <table class="info"><tr><th>الشهر:</th><td>${esc(name)}</td><th>عدد الموظفين:</th><td>${list.length}</td></tr>
   <tr><th>من — إلى:</th><td>${hStr(a)} — ${hStr(b)}<br>${gStr(a)} — ${gStr(b)}</td><th>أيام الدوام المحتسبة:</th><td>${work.length}</td></tr></table>
   <table class="grid rep"><thead><tr><th style="width:5%">م</th><th style="width:22%">اسم الموظف</th><th style="width:14%">القسم</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>لم يُسجَّل</th><th style="width:14%">نسبة الحضور</th></tr></thead>
@@ -910,6 +954,68 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[dat
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-sig]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSig(b.dataset.sig)}});
 function renderSigs(){for(const k of ['sigPrep','sigMgr']){const el=$('pv-'+k);el.innerHTML=okSig(sets[k])?`<img src="${sets[k]}" alt="">`:'<span>لا يوجد</span>'}}
 
+/* ---------- logo ---------- */
+function renderLogo(){$('pv-logo').innerHTML=okImg(sets.logo)?`<img src="${sets.logo}" alt="">`:'<span>لا يوجد شعار</span>';$('logoDel').hidden=!okImg(sets.logo)}
+$('logoIn').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    const url=URL.createObjectURL(f),im=new Image();
+    await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+    const sc=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    sets.logo=c.toDataURL('image/png');render();await saveSets();msg('تم حفظ الشعار',true);
+  }catch(e){msg('تعذّر قراءة الصورة')}
+});
+$('logoDel').addEventListener('click',async()=>{delete sets.logo;render();await saveSets();msg('تم حذف الشعار',true)});
+
+/* ---------- PIN lock (per device) ---------- */
+const LSL='attendance-lock-v1';
+let lock=null;try{lock=JSON.parse(localStorage.getItem(LSL)||'null')}catch(e){}
+let lkMode=null,lkBuf='',lkFirst='',hiddenAt=0;
+async function hashPin(pin,salt){
+  const t=new TextEncoder().encode(salt+':'+pin);
+  if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',t);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  let h=5381;for(const b of t)h=(h*33^b)>>>0;return 'x'+h.toString(16);
+}
+$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'حذف':k}">${k}</button>`:'<span></span>').join('');
+function lkShow(mode){
+  lkMode=mode;lkBuf='';lkFirst='';
+  $('lkT').textContent=mode==='unlock'?'أدخل الرمز':mode==='set'?'اختر رمزًا من 4 أرقام':'أدخل الرمز الحالي';
+  $('lkMsg').textContent='';$('lkCancel').hidden=mode==='unlock';$('lkForgot').hidden=mode!=='unlock';
+  dots();$('lock').hidden=false;
+}
+function lkHide(){$('lock').hidden=true;lkMode=null;lkBuf=''}
+function dots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<lkBuf.length))}
+function shake(t){$('lkMsg').textContent=t;const d=$('dots');d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad');navigator.vibrate?.(60);lkBuf='';setTimeout(dots,250)}
+async function lkDone(){
+  const pin=lkBuf;
+  if(lkMode==='set'){
+    if(!lkFirst){lkFirst=pin;lkBuf='';$('lkT').textContent='أعد إدخال الرمز للتأكيد';dots();return}
+    if(pin!==lkFirst){lkFirst='';$('lkT').textContent='اختر رمزًا من 4 أرقام';shake('الرمزان غير متطابقين، حاول مرة أخرى');return}
+    const salt=uid();lock={salt,h:await hashPin(pin,salt)};localStorage.setItem(LSL,JSON.stringify(lock));lkHide();lockUI();msg('تم تفعيل القفل',true);return}
+  const ok=lock&&await hashPin(pin,lock.salt)===lock.h;
+  if(!ok){shake('الرمز غير صحيح');return}
+  if(lkMode==='off'){lock=null;localStorage.removeItem(LSL);lkHide();lockUI();msg('تم إيقاف القفل',true);return}
+  lkHide();
+}
+function lkKey(k){
+  if(!lkMode)return;
+  if(k==='⌫'){lkBuf=lkBuf.slice(0,-1);dots();return}
+  if(!/^[0-9]$/.test(k)||lkBuf.length>=4)return;
+  lkBuf+=k;dots();if(lkBuf.length===4)setTimeout(lkDone,120);
+}
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lkKey(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(!lkMode)return;if(/^[0-9]$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace')lkKey('⌫');else if(e.key==='Escape'&&lkMode!=='unlock')lkHide()});
+$('lkCancel').addEventListener('click',lkHide);
+$('lkForgot').addEventListener('click',()=>{$('lkMsg').textContent='لا يمكن فتح التطبيق بدون الرمز. الحل الوحيد مسح بيانات التطبيق من إعدادات الجوال، وتُحذف معها السجلات، ثم استعادة آخر نسخة احتياطية.'});
+function lockUI(){$('lockState').textContent=lock?'القفل مفعّل على هذا الجهاز.':'القفل غير مفعّل.';$('lockOff').hidden=!lock;$('lockNow').hidden=!lock;$('lockSet').textContent=lock?'تغيير الرمز':'تعيين رمز'}
+$('lockSet').addEventListener('click',()=>lkShow('set'));
+$('lockOff').addEventListener('click',()=>lkShow('off'));
+$('lockNow').addEventListener('click',()=>lkShow('unlock'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(lock&&!lkMode&&hiddenAt&&Date.now()-hiddenAt>60000)lkShow('unlock')});
+lockUI();if(lock)lkShow('unlock');
+
 /* ---------- backup ---------- */
 $('bkSave').addEventListener('click',async()=>{
   if(!dl){msg('التنزيل غير متاح هنا');return}
@@ -926,6 +1032,7 @@ $('bkLoad').addEventListener('change',async ev=>{
     depts=merge(depts,nd);emps=merge(emps,ne);recs=merge(recs,nr);
     if(d.sets&&typeof d.sets==='object')for(const k of ['title','sub','prep','mgr'])if(typeof d.sets[k]==='string')sets[k]=d.sets[k];
     for(const k of ['sigPrep','sigMgr'])if(okSig(d.sets[k]))sets[k]=d.sets[k];
+    if(okImg(d.sets.logo))sets.logo=d.sets.logo;
     if(d.sets&&Array.isArray(d.sets.statuses))sets.statuses=[...new Set([...custom(),...d.sets.statuses.filter(x=>typeof x==='string')])];
     render();
     if(col){for(const o of nr)await put(col,o);for(const o of nd)await put(dcol,o);for(const o of ne)await put(ecol,o);await sdoc.set({...sets})}else saveLocal();
