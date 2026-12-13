@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تسجيل الحضور</title>
-<meta name="claude:search" content="تطبيق لتسجيل حضور الموظفين وكشف أسبوعي من الأحد إلى الخميس: قائمة بأسماء الموظفين مجمّعة حسب القسم وأمام كل اسم أزرار الحالة (حاضر، مستأذن، غائب، استلام أو حالة مضافة) ويُضاف التاريخ واليوم والوقت تلقائيًا، ويُعرض الموظفون مجمّعين حسب القسم مع علامة حضور أو حالة لكل يوم، والتاريخ الهجري والميلادي للأسبوع، ودليل الرموز وخانات الاعتماد والتوقيع. يُطبع الكشف ملف PDF، وفيه تقرير شهري هجري لكل موظف بنسبة الحضور، وإرسال ملخص اليوم عبر واتساب. Weekly staff attendance register, sign-in sheet, roll call form.">
+<meta name="claude:search" content="تطبيق لتسجيل حضور الموظفين وكشف أسبوعي من الأحد إلى الخميس: قائمة بأسماء الموظفين مجمّعة حسب القسم وأمام كل اسم أزرار الحالة (حاضر، مستأذن، غائب، استلام أو حالة مضافة) ويُضاف التاريخ واليوم والوقت تلقائيًا، ويُعرض الموظفون مجمّعين حسب القسم مع علامة حضور أو حالة لكل يوم، والتاريخ الهجري والميلادي للأسبوع، ودليل الرموز وخانات الاعتماد والتوقيع. يُطبع الكشف ملف PDF، وفيه تقرير شهري هجري لكل موظف بنسبة الحضور، وإرسال ملخص اليوم عبر واتساب. واجهة تطبيق بتبويبات، وتسجيل الحالة بسحب الاسم. Weekly staff attendance register, sign-in sheet, roll call form.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14213d">
 <link rel="icon" href="icon-192.png">
@@ -180,6 +180,40 @@ main.wrap{padding-top:14px;display:block}
 .tabs button[aria-current=page] svg{stroke-width:2.2}
 @media(min-width:900px){.tabs{inset-inline:calc(50% - 440px);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 @media(prefers-reduced-motion:reduce){.list summary::after{transition:none}}
+
+/* ---------- groups, swipe, motion ---------- */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.ring{transition:--p .8s cubic-bezier(.2,.7,.2,1)}
+.hint{margin:0;font-size:12px;color:var(--mut);text-align:center}
+#list .grp{display:flex;align-items:center;gap:8px;width:100%;border:0;min-height:40px;text-align:start;cursor:pointer;font:700 13px/1.3 var(--k);color:light-dark(#2b4a8a,#9db4e6);background:light-dark(#f1f3f7,#16233b)}
+#list .grp:hover{background:light-dark(#e9edf4,#1b2a45)}
+.grp span:first-child{flex:1}
+.gc{font:600 12px Tajawal,sans-serif;color:var(--mut);background:var(--pan);border-radius:10px;padding:1px 9px}
+.grp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .25s}
+.shut .grp svg{transform:rotate(90deg)}
+.gb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}
+.gb>div{overflow:hidden}
+.shut .gb{grid-template-rows:0fr}
+.sw{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.sw .emp{position:relative;background:var(--pan);border-bottom:0;touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.sw.drag .emp{transition:none}
+.sw .who{user-select:none;-webkit-user-select:none}.sw.drag{user-select:none}
+.sbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:700 14px Tajawal,sans-serif;color:#fff;opacity:0}
+.sw.gp .sbg,.sw.ga .sbg{opacity:1}
+.sw.gp .sbg{background:#8fbfa9;flex-direction:row-reverse}.sw.ga .sbg{background:#d39aa4}
+.sw.gp .r,.sw.ga .l{display:none}
+.sw.arm.gp .sbg{background:var(--ok)}.sw.arm.ga .sbg{background:var(--acc)}
+.sbg span{transition:transform .15s}.sw.arm .sbg span{transform:scale(1.15)}
+.seg button{transition:background-color .18s,color .18s,transform .1s}
+.seg button:active{transform:scale(.95)}
+.pop .bdg{animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+.pop .emp{animation:flash 1s ease-out}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes flash{0%{background:light-dark(#e8f3ee,#173a2d)}100%{background:var(--pan)}}
+.screen:not([hidden]){animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#msg:not(:empty){animation:fade .3s ease-out}
+@media(prefers-reduced-motion:reduce){.ring,.gb,.grp svg,.sw .emp,.seg button{transition:none}.pop .bdg,.pop .emp,.screen:not([hidden]),#msg:not(:empty){animation:none}}
 </style>
 </head>
 <body>
@@ -212,6 +246,7 @@ main.wrap{padding-top:14px;display:block}
       <button type="button" id="waCopy">نسخ الملخص</button>
     </div>
     <div id="msg" role="status"></div>
+    <p class="hint">اسحب الاسم لليمين = حاضر، ولليسار = غائب. اضغط اسم القسم لطيّه.</p>
     <div class="card" id="list"></div>
     <div class="add card">
       <input id="qName" placeholder="إضافة اسم جديد" aria-label="اسم الموظف الجديد">
@@ -417,7 +452,9 @@ function render(){
 
 /* ---------- today's roll ---------- */
 const QUICK=[['✓','حاضر','p'],['مستأذن','مستأذن',''],['غ','غائب','a'],['استلام','استلام','']];
-let roll=[];
+let roll=[],popName=null;
+const LSG='attendance-collapsed-v1';
+let shutG=[];try{shutG=JSON.parse(localStorage.getItem(LSG)||'[]')}catch(e){}
 function renderList(){
   const d=new Date(),today=ymd(d);
   $('rollDay').textContent=DAYS[d.getDay()];
@@ -427,13 +464,18 @@ function renderList(){
   const others=allOps().filter(o=>!QUICK.some(q=>q[0]===o));
   let h='',last=null;
   roll.forEach((e,i)=>{
-    if(e.dept!==last){h+=`<div class="grp">${esc(e.dept)}</div>`;last=e.dept}
+    if(e.dept!==last){
+      if(last!==null)h+='</div></div></div>';
+      const g=roll.filter(x=>x.dept===e.dept),gp=g.filter(x=>{const r=recOf(x.name,today);return r&&!r.status}).length,shut=shutG.includes(e.dept);
+      h+=`<div class="gw${shut?' shut':''}"><button type="button" class="grp" data-g="${esc(e.dept)}" aria-expanded="${!shut}"><span>${esc(e.dept)}</span><span class="gc">${gp} من ${g.length}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="gb"><div${shut?' inert':''}>`;
+      last=e.dept}
     const r=recOf(e.name,today),m=r?(r.status||'✓'):'';
     const isO=m&&!QUICK.some(q=>q[0]===m);
-    h+=`<div class="emp"><div class="who"><b>${esc(e.name)}</b>${r?`<span class="bdg ${m==='✓'?'sp':m==='غ'?'sa':'so'}">${esc(m==='✓'?'حاضر':m==='غ'?'غائب':m==='!'?'إجازة':m)}</span>${r.time?`<small>${esc(r.time)}</small>`:''}`:'<span class="bdg sn">لم يُسجَّل</span>'}</div><div class="opts"><div class="seg">`+
+    h+=`<div class="sw${e.name===popName?' pop':''}" data-i="${i}"><div class="sbg" aria-hidden="true"><span class="l">✓ حاضر</span><span class="r">غائب ✕</span></div><div class="emp"><div class="who"><b>${esc(e.name)}</b>${r?`<span class="bdg ${m==='✓'?'sp':m==='غ'?'sa':'so'}">${esc(m==='✓'?'حاضر':m==='غ'?'غائب':m==='!'?'إجازة':m)}</span>${r.time?`<small>${esc(r.time)}</small>`:''}`:'<span class="bdg sn">لم يُسجَّل</span>'}</div><div class="opts"><div class="seg">`+
       QUICK.map(([v,t,c])=>`<button type="button" class="${c}" data-i="${i}" data-v="${esc(v)}" data-k="${i}-${esc(v)}" aria-pressed="${m===v}">${t}</button>`).join('')+
-      `</div><select data-i="${i}" data-k="${i}-s" aria-label="حالة أخرى لـ ${esc(e.name)}" class="${isO?'on':''}"><option value="">أخرى…</option>${others.map(o=>`<option value="${esc(o)}"${o===m?' selected':''}>${esc(lbl(o))}</option>`).join('')}${isO&&!others.includes(m)?`<option selected>${esc(m)}</option>`:''}<option value="__new">+ إضافة حالة</option></select></div></div>`;
+      `</div><select data-i="${i}" data-k="${i}-s" aria-label="حالة أخرى لـ ${esc(e.name)}" class="${isO?'on':''}"><option value="">أخرى…</option>${others.map(o=>`<option value="${esc(o)}"${o===m?' selected':''}>${esc(lbl(o))}</option>`).join('')}${isO&&!others.includes(m)?`<option selected>${esc(m)}</option>`:''}<option value="__new">+ إضافة حالة</option></select></div></div></div>`;
   });
+  if(last!==null)h+='</div></div></div>';
   $('list').innerHTML=h||'<p class="note">لا توجد أسماء بعد. أضف الأقسام ثم الأسماء من الخانة أعلاه أو من «الموظفون».</p>';
   { const st=roll.map(e=>{const r=recOf(e.name,today);return r?(r.status||'✓'):''});
     const c=f=>st.filter(f).length,P=c(m=>m==='✓');
@@ -441,6 +483,7 @@ function renderList(){
     $('kO').textContent=c(m=>m&&!['✓','غ','مستأذن'].includes(m));$('kN').textContent=c(m=>!m);
     $('ring').style.setProperty('--p',roll.length?Math.round(P/roll.length*100):0); }
   if(k)$('list').querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
+  popName=null;
 }
 async function setFor(e,date,j,val,stamp){
   const old=recOf(e.name,date);
@@ -449,12 +492,18 @@ async function setFor(e,date,j,val,stamp){
   const status=val==='✓'?'':val,n=new Date();
   const r=old?{...old,status}:{id:uid(),name:e.name,dept:e.dept,date,day:DAYS[j],time:'',ts:n.getTime(),status};
   if(stamp){r.time=hm(n);r.ts=n.getTime()}
-  recs=recs.filter(x=>x.id!==r.id);recs.push(r);render();
+  recs=recs.filter(x=>x.id!==r.id);recs.push(r);if(stamp)popName=e.name;render();
   if(stamp)msg(`تم: ${e.name} — ${lbl(val)} — ${r.time}`,true);
   try{await put(col,r)}catch(x){msg('تعذّر الحفظ')}
 }
 const todayJ=()=>new Date().getDay();
 $('list').addEventListener('click',ev=>{
+  if(dragged){dragged=false;ev.preventDefault();ev.stopPropagation();return}
+  const g=ev.target.closest('.grp');
+  if(g){const n=g.dataset.g,w=g.parentElement,shut=!w.classList.contains('shut');
+    w.classList.toggle('shut',shut);g.setAttribute('aria-expanded',!shut);w.querySelector('.gb>div').inert=shut;
+    shutG=shut?[...new Set([...shutG,n])]:shutG.filter(x=>x!==n);try{localStorage.setItem(LSG,JSON.stringify(shutG))}catch(e){}
+    return}
   const b=ev.target.closest('button[data-v]');if(!b)return;const e=roll[+b.dataset.i];if(!e)return;
   setFor(e,ymd(new Date()),todayJ(),b.getAttribute('aria-pressed')==='true'?null:b.dataset.v,true);
 });
@@ -469,6 +518,38 @@ $('allP').addEventListener('click',async()=>{
   for(const e of left)await setFor(e,today,todayJ(),'✓',true);
   msg(`تم تحضير ${left.length} «حاضر»`,true);
 });
+/* swipe a row: right = present, left = absent */
+let drag=null,dragged=false;
+function buzz(){const H=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.Haptics;if(H)H.impact({style:'MEDIUM'}).catch(()=>{});else navigator.vibrate?.(18)}
+$('list').addEventListener('pointerdown',ev=>{
+  const sw=ev.target.closest('.sw');if(!sw||ev.target.closest('select')||ev.button>0)return;
+  drag={sw,emp:sw.querySelector('.emp'),x:ev.clientX,y:ev.clientY,dx:0,on:false,id:ev.pointerId,armed:false};
+});
+$('list').addEventListener('pointermove',ev=>{
+  if(!drag||ev.pointerId!==drag.id)return;
+  const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
+  if(!drag.on){
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+    if(Math.abs(dx)<10)return;
+    drag.on=true;drag.sw.classList.add('drag');try{drag.sw.setPointerCapture(ev.pointerId)}catch(e){}
+  }
+  drag.dx=Math.max(-150,Math.min(150,dx));
+  drag.emp.style.transform=`translateX(${drag.dx}px)`;
+  drag.sw.classList.toggle('gp',drag.dx>0);drag.sw.classList.toggle('ga',drag.dx<0);
+  const armed=Math.abs(drag.dx)>80;if(armed!==drag.armed){drag.armed=armed;drag.sw.classList.toggle('arm',armed);if(armed)buzz()}
+});
+function endDrag(ev){
+  if(!drag||ev.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.on)return;
+  dragged=true;setTimeout(()=>dragged=false,350);
+  d.sw.classList.remove('drag');d.emp.style.transform='';
+  if(d.armed){const e=roll[+d.sw.dataset.i];if(e)setFor(e,ymd(new Date()),todayJ(),d.dx>0?'✓':'غ',true)}
+  else setTimeout(()=>d.sw.classList.remove('gp','ga','arm'),250);
+}
+$('list').addEventListener('pointerup',endDrag);
+$('list').addEventListener('pointercancel',endDrag);
+
 async function addQuick(){
   const name=norm($('qName').value),dept=$('qDept').value;
   if(!name){$('qName').focus();return}
