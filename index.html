@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تسجيل الحضور</title>
-<meta name="claude:search" content="تطبيق لتسجيل حضور الموظفين وكشف أسبوعي من الأحد إلى الخميس: قائمة بأسماء الموظفين مجمّعة حسب القسم وأمام كل اسم أزرار الحالة (حاضر، مستأذن، غائب، استلام أو حالة مضافة) ويُضاف التاريخ واليوم والوقت تلقائيًا، ويُعرض الموظفون مجمّعين حسب القسم مع علامة حضور أو حالة لكل يوم، والتاريخ الهجري والميلادي للأسبوع، ودليل الرموز وخانات الاعتماد والتوقيع. يُطبع الكشف ملف PDF. Weekly staff attendance register, sign-in sheet, roll call form.">
+<meta name="claude:search" content="تطبيق لتسجيل حضور الموظفين وكشف أسبوعي من الأحد إلى الخميس: قائمة بأسماء الموظفين مجمّعة حسب القسم وأمام كل اسم أزرار الحالة (حاضر، مستأذن، غائب، استلام أو حالة مضافة) ويُضاف التاريخ واليوم والوقت تلقائيًا، ويُعرض الموظفون مجمّعين حسب القسم مع علامة حضور أو حالة لكل يوم، والتاريخ الهجري والميلادي للأسبوع، ودليل الرموز وخانات الاعتماد والتوقيع. يُطبع الكشف ملف PDF، وفيه تقرير شهري هجري لكل موظف بنسبة الحضور، وإرسال ملخص اليوم عبر واتساب. Weekly staff attendance register, sign-in sheet, roll call form.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14213d">
 <link rel="icon" href="icon-192.png">
@@ -79,6 +79,12 @@ details summary{cursor:pointer;font:700 13.5px/1.3 var(--k);min-height:26px;padd
 .log th{font-size:12px;color:var(--mut)}
 .log td button{min-height:28px;padding:1px 8px;font-size:12px;color:var(--acc)}
 .filebtn{display:inline-flex;align-items:center;min-height:34px;padding:3px 12px;border:1px solid var(--line);border-radius:5px;font-size:13px;color:var(--ink);cursor:pointer}
+.btn{display:inline-flex;align-items:center;min-height:34px;padding:3px 12px;border-radius:5px;border:1px solid var(--line);font-size:13px;font-weight:500;text-decoration:none;color:var(--ink);white-space:nowrap}
+.wa{background:#1d6b4f;border-color:#1d6b4f;color:#fff}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);flex:1 1 auto}.chk input{width:20px;min-height:20px}
+.paper .rep td{height:30px}.paper .rep td.pc{font-weight:700}.paper .rep tr.tot td{background:#eceff4;font-weight:700}
+.paper .meter{display:inline-block;width:46px;height:6px;background:#e3e6ec;border-radius:3px;vertical-align:middle;margin-inline-start:6px;overflow:hidden}.paper .meter i{display:block;height:100%;background:#1d6b4f}
+.paper .fn{margin-top:10px;font-size:11.5px;color:#6b7385}
 .note{font-size:12px;color:var(--mut);margin-top:6px}
 
 /* the register sheet: paper look on screen and in the PDF */
@@ -120,7 +126,7 @@ details summary{cursor:pointer;font:700 13.5px/1.3 var(--k);min-height:26px;padd
 .so{background:light-dark(#e6ebf5,#1c2c4a);color:light-dark(#2b4a8a,#b4c6ec)}
 .sn{background:light-dark(#f1f2f4,#1a2436);color:var(--mut);font-weight:500}
 .emp .who{align-items:center}
-@media(max-width:520px){.add select{flex:0 0 108px}.opts{width:100%;flex-wrap:nowrap;gap:4px}.seg{flex:1}.seg button{flex:1;padding:2px 2px;font-size:12.5px;min-height:34px}.opts select{flex:0 0 76px;font-size:12.5px;padding:2px 4px;min-height:34px}.emp{padding:6px 2px}}
+@media(max-width:520px){.bar .g{width:100%}.bar .g>*{flex:1 1 auto;justify-content:center}.add select{flex:0 0 108px}.opts{width:100%;flex-wrap:nowrap;gap:4px}.seg{flex:1}.seg button{flex:1;padding:2px 2px;font-size:12.5px;min-height:34px}.opts select{flex:0 0 76px;font-size:12.5px;padding:2px 4px;min-height:34px}.emp{padding:6px 2px}}
 </style>
 </head>
 <body>
@@ -135,7 +141,7 @@ details summary{cursor:pointer;font:700 13.5px/1.3 var(--k);min-height:26px;padd
 <main class="wrap">
   <section class="pan">
     <div class="bar"><h2>حضور اليوم <span id="rollDay" class="dim"></span></h2>
-      <button type="button" id="allP" class="pri">تحضير الباقين</button></div>
+      <div class="g"><a id="wa" class="btn wa" href="https://wa.me/" target="_blank" rel="noopener">إرسال واتساب</a><button type="button" id="waCopy">نسخ الملخص</button><button type="button" id="allP" class="pri">تحضير الباقين</button></div></div>
     <div class="auto">يُسجَّل اليوم والتاريخ والوقت تلقائيًا (<span id="aDay"></span> <span id="aDate"></span> <span id="aTime"></span>)</div>
     <div id="msg" role="status"></div>
     <div class="add">
@@ -170,6 +176,30 @@ details summary{cursor:pointer;font:700 13.5px/1.3 var(--k);min-height:26px;padd
     <div class="fit" id="fit"><div class="paper" id="paper"></div></div>
     <div class="note" id="store">جارٍ الاتصال بقاعدة البيانات…</div>
   </section>
+
+  <section class="pan">
+    <div class="bar">
+      <h2>التقرير الشهري <span id="mName" class="dim"></span></h2>
+      <div class="g">
+        <button type="button" id="mPrev" aria-label="الشهر السابق">›</button>
+        <button type="button" id="mThis">هذا الشهر</button>
+        <button type="button" id="mNext" aria-label="الشهر التالي">‹</button>
+        <button type="button" id="mPdf" class="pri">طباعة PDF</button>
+      </div>
+    </div>
+    <div class="fit" id="mfit"><div class="paper" id="mpaper"></div></div>
+  </section>
+
+  <details class="pan" id="remBox" hidden>
+    <summary>التذكير اليومي</summary>
+    <p class="note">تنبيه على الجوال أيام الدوام (الأحد — الخميس) لتسجيل الحضور.</p>
+    <div class="row" style="align-items:center">
+      <label class="chk" for="remOn"><input type="checkbox" id="remOn"> تفعيل التذكير</label>
+      <label for="remTime" style="flex:0 0 130px">الوقت<input type="time" id="remTime" value="07:30"></label>
+      <button type="button" id="remSave" class="pri">حفظ</button>
+    </div>
+    <div class="note" id="remState"></div>
+  </details>
 
   <details class="pan" id="deptBox">
     <summary>الأقسام (<span id="dCount">0</span>)</summary>
@@ -300,7 +330,7 @@ function render(){
   for(const id of ['qDept','newEmpDept']){const s=$(id),cur=s.value;s.innerHTML='<option value="">القسم</option>'+sd.map(d=>`<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('');s.value=sd.some(d=>d.name===cur)?cur:''}
   $('dCount').textContent=depts.length;$('eCount').textContent=emps.length;
   $('dChips').innerHTML=sd.length?sd.map(d=>`<span class="chip">${esc(d.name)}<button type="button" data-dd="${esc(d.id)}" aria-label="حذف قسم ${esc(d.name)}">×</button></span>`).join(''):'<span class="note">لا توجد أقسام بعد.</span>';
-  renderList();
+  renderList();renderReport();updWa();
   $('eChips').innerHTML=emps.length?emps.map(e=>`<span class="chip">${esc(e.name)} <small>${esc(e.dept)}</small><button type="button" data-de="${esc(e.id)}" aria-label="حذف ${esc(e.name)}">×</button></span>`).join(''):'<span class="note">لا يوجد موظفون بعد.</span>';
   fillOps();
   $('paper').innerHTML=sheetHTML(true);
@@ -450,21 +480,21 @@ $('csv').addEventListener('click',async()=>{
 });
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 let libs=null;
-$('pdf').addEventListener('click',async()=>{
+async function makePdf(html,filename,footer,btn){
   if(!dl){msg('التنزيل غير متاح هنا');return}
-  const b=$('pdf');b.disabled=true;b.textContent='جارٍ التجهيز…';
+  const label=btn.textContent;btn.disabled=true;btn.textContent='جارٍ التجهيز…';
   try{
     const lib=(f,u)=>window.claude?loadJs(u):loadJs('lib/'+f).catch(()=>loadJs(u));
     libs=libs||Promise.all([lib('html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),lib('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     await libs;
-    const sh=$('sheet');sh.innerHTML=sheetHTML(false);
+    const sh=$('sheet');sh.innerHTML=html;
     await document.fonts?.ready;
     const S=2,cv=await html2canvas(sh,{scale:S,backgroundColor:'#ffffff'});
     const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
     const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
     const W=cv.width,H=Math.round(W*ph/pw),foot=Math.round(56*S),avail=H-foot;
     const top=sh.getBoundingClientRect().top,sc=W/sh.offsetWidth;
-    const cuts=[...sh.querySelectorAll('tr,.legend,.sign')].map(t=>Math.round((t.getBoundingClientRect().bottom-top)*sc));
+    const cuts=[...sh.querySelectorAll('tr,.legend,.sign,.fn')].map(t=>Math.round((t.getBoundingClientRect().bottom-top)*sc));
     const slices=[];let y=0;
     while(y<cv.height){let end=Math.min(y+avail,cv.height);if(end<cv.height){const c=cuts.filter(c=>c>y+100&&c<=end).pop();if(c)end=c}slices.push([y,end]);y=end}
     slices.forEach(([a,z],i)=>{
@@ -474,17 +504,112 @@ $('pdf').addEventListener('click',async()=>{
       const fy=H-30*S,m=44*S;
       g.fillStyle='#d5dae4';g.fillRect(m,fy-18*S,W-2*m,1*S);
       g.fillStyle='#6b7385';g.font=`${11*S}px Tajawal,Tahoma,sans-serif`;
-      g.direction='rtl';g.textAlign='right';g.fillText('نموذج سجل الحضور الأسبوعي',W-m,fy);
+      g.direction='rtl';g.textAlign='right';g.fillText(footer,W-m,fy);
       g.direction='ltr';g.textAlign='left';g.fillText(`Page ${i+1} of ${slices.length}`,m,fy);
       if(i)pdf.addPage();
       pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph);
     });
     sh.innerHTML='';
-    await dl.save({filename:`كشف-الحضور-${ymd(week)}.pdf`,data:pdf.output('arraybuffer')});
+    await dl.save({filename,data:pdf.output('arraybuffer')});
     msg('تم تجهيز ملف PDF',true);
   }catch(e){if(e?.code!=='declined')msg('تعذّر إنشاء PDF');if(!e?.code)libs=null}
-  finally{b.disabled=false;b.textContent='طباعة PDF'}
+  finally{btn.disabled=false;btn.textContent=label}
+}
+$('pdf').addEventListener('click',()=>makePdf(sheetHTML(false),`كشف-الحضور-${ymd(week)}.pdf`,'نموذج سجل الحضور الأسبوعي',$('pdf')));
+
+/* ---------- monthly report (Hijri month) ---------- */
+let mf;try{mf=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric'})}catch(e){}
+const hKey=d=>{const h=hij(d);return h?h.y+'-'+h.m:d.getFullYear()+'-'+d.getMonth()};
+let mRef=new Date();mRef.setHours(12,0,0,0);
+function monthRange(ref){
+  const k=hKey(ref);let a=new Date(ref),b=new Date(ref);
+  while(hKey(addDays(a,-1))===k)a=addDays(a,-1);
+  while(hKey(addDays(b,1))===k)b=addDays(b,1);
+  return [a,b];
+}
+const PRESENT=['✓','استلام'];
+function reportHTML(){
+  const [a,b]=monthRange(mRef),now=new Date();now.setHours(23,0,0,0);
+  const name=mf?mf.format(a).replace(/\s*هـ$/,'')+' هـ':'';
+  const all=[],work=[];
+  for(let d=new Date(a);d<=b;d=addDays(d,1)){const k=ymd(d);all.push(k);if(d.getDay()<5&&d<=now)work.push(k)}
+  const inM=recs.filter(r=>all.includes(r.date));
+  const order=sortedDepts().map(x=>x.name),di=n=>{const i=order.indexOf(n);return i<0?999:i};
+  const list=[...emps];inM.forEach(r=>{if(!list.some(e=>e.name===r.name))list.push({name:r.name,dept:r.dept})});
+  list.sort((x,y)=>di(x.dept)-di(y.dept)||x.dept.localeCompare(y.dept,'ar'));
+  const cols=[['حاضر',m=>m==='✓'],['مستأذن',m=>m==='مستأذن'],['غائب',m=>m==='غ'],['استلام',m=>m==='استلام'],['إجازة',m=>m==='!'||m==='إجازة'],['أخرى',m=>!['✓','مستأذن','غ','استلام','!','إجازة'].includes(m)]];
+  const tot=cols.map(()=>0);let totNo=0,totP=0;
+  const body=list.map((e,i)=>{
+    const mine=inM.filter(r=>r.name===e.name),ms=mine.map(r=>r.status||'✓');
+    const c=cols.map(([,f],j)=>{const n=ms.filter(f).length;tot[j]+=n;return n});
+    const none=work.filter(k=>!mine.some(r=>r.date===k)).length;totNo+=none;
+    const pres=mine.filter(r=>work.includes(r.date)&&PRESENT.includes(r.status||'✓')).length;totP+=pres;
+    const pc=work.length?Math.round(pres/work.length*100):0;
+    return `<tr><td>${i+1}</td><td class="nm">${esc(e.name)}</td><td class="dp">${esc(e.dept)}</td>${c.map((n,j)=>`<td class="${j===2&&n?'ab':''}">${n||'—'}</td>`).join('')}<td>${none||'—'}</td><td class="pc">${work.length?pc+'%':'—'}<span class="meter"><i style="width:${pc}%"></i></span></td></tr>`;
+  }).join('');
+  const tp=work.length&&list.length?Math.round(totP/(work.length*list.length)*100):0;
+  return `<h3>تقرير الحضور الشهري</h3><div class="sub">${esc(sets.sub)}</div><div class="rule"></div>
+  <table class="info"><tr><th>الشهر:</th><td>${esc(name)}</td><th>عدد الموظفين:</th><td>${list.length}</td></tr>
+  <tr><th>من — إلى:</th><td>${hStr(a)} — ${hStr(b)}<br>${gStr(a)} — ${gStr(b)}</td><th>أيام الدوام المحتسبة:</th><td>${work.length}</td></tr></table>
+  <table class="grid rep"><thead><tr><th style="width:5%">م</th><th style="width:22%">اسم الموظف</th><th style="width:14%">القسم</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>لم يُسجَّل</th><th style="width:14%">نسبة الحضور</th></tr></thead>
+  <tbody>${body||'<tr><td colspan="11" class="empty">لا يوجد موظفون بعد.</td></tr>'}
+  ${list.length?`<tr class="tot"><td colspan="3">الإجمالي</td>${tot.map(n=>`<td>${n}</td>`).join('')}<td>${totNo}</td><td>${tp}%</td></tr>`:''}</tbody></table>
+  <div class="fn">أيام الدوام: من الأحد إلى الخميس داخل الشهر حتى تاريخ اليوم. نسبة الحضور = (حاضر + استلام) ÷ أيام الدوام.</div>
+  <table class="sign"><tr><th>إعداد ومراجعة المسؤول المباشر</th><th>اعتماد المدير</th></tr>
+  <tr><td>الاسم: ${esc(sets.prep)||'……………………………………'}<br>التوقيع: ……………………………</td>
+  <td>الاسم: ${esc(sets.mgr)||'……………………………………'}<br>التوقيع والختم: ……………………………</td></tr></table>`;
+}
+function renderReport(){
+  $('mpaper').innerHTML=reportHTML();
+  const [a]=monthRange(mRef);$('mName').textContent=mf?mf.format(a):'';
+}
+$('mPrev').addEventListener('click',()=>{const [a]=monthRange(mRef);mRef=addDays(a,-1);renderReport()});
+$('mNext').addEventListener('click',()=>{const [,b]=monthRange(mRef);mRef=addDays(b,1);renderReport()});
+$('mThis').addEventListener('click',()=>{mRef=new Date();mRef.setHours(12,0,0,0);renderReport()});
+$('mPdf').addEventListener('click',()=>{const [a]=monthRange(mRef);makePdf(reportHTML(),`تقرير-الحضور-${hKey(a)}.pdf`,'تقرير الحضور الشهري',$('mPdf'))});
+
+/* ---------- WhatsApp summary ---------- */
+function summary(){
+  const d=new Date(),k=ymd(d);
+  const by={};roll.forEach(e=>{const r=recOf(e.name,k),m=r?(r.status||'✓'):'';(by[m]=by[m]||[]).push(e.name)});
+  const n=x=>(by[x]||[]).length,names=x=>(by[x]||[]).join('، ');
+  const L=[`*${sets.title} — ${DAYS[d.getDay()]}*`,`${hStr(d)} — ${gStr(d)}`,'',`الحاضرون: ${n('✓')} من ${roll.length}`];
+  const lab={'غ':'غائب','مستأذن':'مستأذن','استلام':'استلام','!':'إجازة'};
+  for(const m of Object.keys(by))if(m&&m!=='✓')L.push(`${lab[m]||m} (${n(m)}): ${names(m)}`);
+  if(n(''))L.push(`لم يُسجَّل (${n('')}): ${names('')}`);
+  return L.join('\n');
+}
+function updWa(){$('wa').href='https://wa.me/?text='+encodeURIComponent(summary())}
+$('wa').addEventListener('click',async ev=>{
+  updWa();
+  const Share=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.Share;
+  if(Share){ev.preventDefault();try{await Share.share({text:summary()})}catch(e){}}
 });
+$('waCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());msg('تم نسخ الملخص',true)}catch(e){msg('تعذّر النسخ')}});
+
+/* ---------- daily reminder (Android app only) ---------- */
+const LSR='attendance-reminder-v1';
+async function remInit(){
+  const LN=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.LocalNotifications;if(!LN)return;
+  $('remBox').hidden=false;
+  let r={on:false,time:'07:30'};try{Object.assign(r,JSON.parse(localStorage.getItem(LSR)||'{}'))}catch(e){}
+  $('remOn').checked=r.on;$('remTime').value=r.time;
+  $('remState').textContent=r.on?`التذكير مفعّل الساعة ${r.time} أيام الدوام.`:'التذكير متوقف.';
+  $('remSave').addEventListener('click',async()=>{
+    const on=$('remOn').checked,time=$('remTime').value||'07:30',[hh,mm]=time.split(':').map(Number);
+    try{
+      await LN.cancel({notifications:[1,2,3,4,5].map(id=>({id}))}).catch(()=>{});
+      if(on){
+        const p=await LN.requestPermissions();
+        if(p.display!=='granted'){$('remState').textContent='لم يُسمح بالإشعارات. فعّلها من إعدادات الجوال.';return}
+        await LN.schedule({notifications:[1,2,3,4,5].map(w=>({id:w,title:'تسجيل الحضور',body:'لا تنسَ تسجيل حضور اليوم',schedule:{on:{weekday:w,hour:hh,minute:mm},allowWhileIdle:true}}))});
+      }
+      localStorage.setItem(LSR,JSON.stringify({on,time}));
+      $('remState').textContent=on?`التذكير مفعّل الساعة ${time} أيام الدوام.`:'التذكير متوقف.';
+      msg(on?'تم تفعيل التذكير':'تم إيقاف التذكير',true);
+    }catch(e){$('remState').textContent='تعذّر ضبط التذكير.'}
+  });
+}
 
 /* ---------- boot ---------- */
 /* ---------- backup ---------- */
@@ -509,9 +634,9 @@ $('bkLoad').addEventListener('change',async ev=>{
   }catch(e){msg('الملف غير صالح')}
 });
 
-function fitPaper(){const w=$('fit').clientWidth,z=Math.min(1,w/720);$('paper').style.zoom=z}
+function fitPaper(){const w=$('fit').clientWidth,z=Math.min(1,w/720);$('paper').style.zoom=z;$('mpaper').style.zoom=z}
 const fitObs=new ResizeObserver(fitPaper);fitObs.observe($('fit'));
-loadLocal();tick();render();
+loadLocal();tick();render();remInit();
 if(!depts.length)$('deptBox').open=true;
 setInterval(()=>{const before=$('aDate').textContent;tick();if($('aDate').textContent!==before)render()},1000);
 
