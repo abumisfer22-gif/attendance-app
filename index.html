@@ -363,6 +363,17 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
 
 @media(max-width:420px){.top .tw{gap:8px}.tr{gap:6px}.thb{width:34px;height:34px;border-radius:9px}.thb svg{width:18px;height:18px}.clock{font-size:15px;padding:6px 8px}.top .now{font-size:11.5px}.top .now b{font-size:12px}}
 @media(max-width:350px){.top .now{white-space:normal;line-height:1.5}}
+
+/* ---------- day navigation on today screen ---------- */
+.dnav{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.dnav .nav{flex:1;min-width:0}
+.dnav .nav button{flex:0 0 46px;font-size:18px;font-weight:700}
+.dnav .nav button:disabled{opacity:.35}
+.dvl{flex:1;min-width:0;display:block;align-self:center;text-align:center;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.dvl b{color:var(--ink);font:700 13.5px var(--k)}
+#dvToday{flex:0 0 auto;min-height:38px;padding:4px 12px;font-size:13px}
+#s-today.past .hero{box-shadow:0 0 0 2px var(--acc),0 4px 14px #0000001a}
+#s-today.past #rollT{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -377,10 +388,14 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
 
 <main class="wrap">
   <section class="screen" id="s-today">
+    <div class="dnav">
+      <div class="nav"><button type="button" id="dvPrev" aria-label="اليوم السابق">›</button><span class="dvl" id="dvLbl" aria-live="polite"></span><button type="button" id="dvNext" aria-label="اليوم التالي">‹</button></div>
+      <button type="button" id="dvToday" class="pri" hidden>عودة لليوم</button>
+    </div>
     <div class="hero">
       <div class="ring" id="ring"><b id="cToday">0</b><span>من <span id="cEmp">0</span></span></div>
       <div class="hx">
-        <h2>حضور اليوم <span id="rollDay" class="dim"></span></h2>
+        <h2><span id="rollT">حضور اليوم</span> <span id="rollDay" class="dim"></span></h2>
         <div class="kpis">
           <span class="k ka"><b id="kA">0</b>غائب</span>
           <span class="k ke"><b id="kE">0</b>مستأذن</span>
@@ -507,7 +522,7 @@ button.pri:active,.wa:active{box-shadow:inset 0 2px 5px #00000040}
       <div>© 2026 جميع الحقوق محفوظة</div>
       <b>محمد مسفر القحطاني</b>
       <a href="mailto:Abumisfer22@gmail.com" dir="ltr">Abumisfer22@gmail.com</a>
-      <small id="appVer">الإصدار 1.13</small>
+      <small id="appVer">الإصدار 1.14</small>
     </footer>
   </section>
 </main>
@@ -637,7 +652,7 @@ function sheetHTML(live){
 }
 
 function render(){
-  const today=ymd(new Date());
+  const today=vKey();
   $('cToday').textContent=new Set(recs.filter(r=>r.date===today&&!r.status).map(r=>r.name)).size;
   $('cEmp').textContent=emps.length;
   const sd=sortedDepts();
@@ -663,8 +678,11 @@ const HUES=[214,152,352,34,268,188,14,96,320,58];
 const hueOf=i=>HUES[(i<0?0:i)%HUES.length];
 function initial(n){const w=String(n).trim().split(/\s+/);let x=w[0]||'';if((x==='عبد'||x==='أبو'||x==='ابو'||x==='آل')&&w[1])x=w[1];if(/^(ال)/.test(x)&&x.length>3)x=x.slice(2);return (x.match(/\p{L}/u)||['؟'])[0]}
 function renderList(){
-  const d=new Date(),today=ymd(d);
+  const d=vDate(),today=ymd(d);
+  $('rollT').textContent=vOff===0?'حضور اليوم':vOff===-1?'حضور أمس':'حضور يوم';
   $('rollDay').textContent=DAYS[d.getDay()];
+  {const h=hij(d);$('dvLbl').innerHTML=`<b>${DAYS[d.getDay()]}</b> <span dir="ltr">${d.getDate()}/${d.getMonth()+1}</span> · <span>${h?parseInt(h.d)+' '+['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'][parseInt(h.m)-1]:''}</span>`;}
+  $('dvNext').disabled=vOff>=0;$('dvToday').hidden=vOff===0;$('s-today').classList.toggle('past',vOff<0);
   const order=sortedDepts().map(x=>x.name),di=n=>{const i=order.indexOf(n);return i<0?999:i};
   roll=[...emps].sort((a,b)=>di(a.dept)-di(b.dept)||a.dept.localeCompare(b.dept,'ar'));
   const gOrd=[...new Set(roll.map(x=>x.dept))];
@@ -699,12 +717,15 @@ async function setFor(e,date,j,val,stamp){
   if(!allOps().includes(val)){sets.statuses=[...custom(),val];try{if(sdoc)await sdoc.set({...sets});else saveLocal()}catch(x){}}
   const status=val==='✓'?'':val,n=new Date();
   const r=old?{...old,status}:{id:uid(),name:e.name,dept:e.dept,date,day:DAYS[j],time:'',ts:n.getTime(),status};
-  if(stamp){r.time=hm(n);r.ts=n.getTime()}
+  if(stamp&&date===ymd(n)){r.time=hm(n);r.ts=n.getTime()}
   recs=recs.filter(x=>x.id!==r.id);recs.push(r);if(stamp)popName=e.name;render();
-  if(stamp)msg(`تم: ${e.name} — ${lbl(val)} — ${r.time}`,true);
+  if(stamp)msg(`تم: ${e.name} — ${lbl(val)}${r.time&&date===ymd(n)?' — '+r.time:' — '+DAYS[j]+' '+date}`,true);
   try{await put(col,r)}catch(x){msg('تعذّر الحفظ')}
 }
-const todayJ=()=>new Date().getDay();
+let vOff=0;
+const vDate=()=>{const d=addDays(new Date(),vOff);d.setHours(12,0,0,0);return d};
+const vKey=()=>ymd(vDate());
+const todayJ=()=>vDate().getDay();
 $('list').addEventListener('click',ev=>{
   if(dragged){dragged=false;ev.preventDefault();ev.stopPropagation();return}
   const g=ev.target.closest('.grp');
@@ -713,16 +734,19 @@ $('list').addEventListener('click',ev=>{
     shutG=shut?[...new Set([...shutG,n])]:shutG.filter(x=>x!==n);try{localStorage.setItem(LSG,JSON.stringify(shutG))}catch(e){}
     return}
   const b=ev.target.closest('button[data-v]');if(!b)return;const e=roll[+b.dataset.i];if(!e)return;
-  setFor(e,ymd(new Date()),todayJ(),b.getAttribute('aria-pressed')==='true'?null:b.dataset.v,true);
+  setFor(e,vKey(),todayJ(),b.getAttribute('aria-pressed')==='true'?null:b.dataset.v,true);
 });
 $('list').addEventListener('change',ev=>{
   const s=ev.target.closest('select[data-i]');if(!s)return;const e=roll[+s.dataset.i];if(!e)return;
-  if(s.value==='__new'){cell={e,date:ymd(new Date()),j:todayJ(),stamp:true};$('pickT').textContent=`${e.name} — حالة جديدة`;$('other').value='';$('pick').style.display='flex';$('other').focus();return}
-  if(s.value)setFor(e,ymd(new Date()),todayJ(),s.value,true);
+  if(s.value==='__new'){cell={e,date:vKey(),j:todayJ(),stamp:true};$('pickT').textContent=`${e.name} — حالة جديدة`;$('other').value='';$('pick').style.display='flex';$('other').focus();return}
+  if(s.value)setFor(e,vKey(),todayJ(),s.value,true);
 });
+$('dvPrev').addEventListener('click',()=>{vOff--;render()});
+$('dvNext').addEventListener('click',()=>{if(vOff<0){vOff++;render()}});
+$('dvToday').addEventListener('click',()=>{vOff=0;render()});
 $('allP').addEventListener('click',async()=>{
-  const today=ymd(new Date()),left=roll.filter(e=>!recOf(e.name,today));
-  if(!left.length){msg('الجميع مسجّلون اليوم',true);return}
+  const today=vKey(),left=roll.filter(e=>!recOf(e.name,today));
+  if(!left.length){msg(vOff?'الجميع مسجّلون في هذا اليوم':'الجميع مسجّلون اليوم',true);return}
   for(const e of left)await setFor(e,today,todayJ(),'✓',true);
   msg(`تم تحضير ${left.length} «حاضر»`,true);
 });
@@ -752,7 +776,7 @@ function endDrag(ev){
   if(!d.on)return;
   dragged=true;setTimeout(()=>dragged=false,350);
   d.sw.classList.remove('drag');d.emp.style.transform='';
-  if(d.armed){const e=roll[+d.sw.dataset.i];if(e)setFor(e,ymd(new Date()),todayJ(),d.dx>0?'✓':'غ',true)}
+  if(d.armed){const e=roll[+d.sw.dataset.i];if(e)setFor(e,vKey(),todayJ(),d.dx>0?'✓':'غ',true)}
   else setTimeout(()=>d.sw.classList.remove('gp','ga','arm'),250);
 }
 $('list').addEventListener('pointerup',endDrag);
@@ -939,7 +963,7 @@ $('mPdf').addEventListener('click',()=>{const [a]=monthRange(mRef);makePdf(repor
 
 /* ---------- daily summary text ---------- */
 function summary(){
-  const d=new Date(),k=ymd(d);
+  const d=vDate(),k=ymd(d);
   const by={};roll.forEach(e=>{const r=recOf(e.name,k),m=r?(r.status||'✓'):'';(by[m]=by[m]||[]).push(e.name)});
   const n=x=>(by[x]||[]).length,names=x=>(by[x]||[]).join('، ');
   const L=[`*${sets.title} — ${DAYS[d.getDay()]}*`,`${hStr(d)} — ${gStr(d)}`,'',`الحاضرون: ${n('✓')} من ${roll.length}`];
@@ -1138,7 +1162,11 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 loadLocal();tick();render();remInit();show(location.hash.slice(1));
 if(!depts.length)$('deptBox').open=true;
-setInterval(()=>{const before=$('aDate').textContent;tick();if($('aDate').textContent!==before)render()},1000);
+const sunOf=d=>{const x=addDays(d,-d.getDay());x.setHours(12,0,0,0);return x};
+let lastDay=ymd(new Date());
+setInterval(()=>{tick();const now=new Date(),k=ymd(now);if(k!==lastDay){
+  const prevSun=sunOf(addDays(now,-1));if(ymd(week)===ymd(prevSun))week=sunOf(now);
+  vOff=0;lastDay=k;render()}},1000);
 
 (async()=>{
   const c=window.claude;
